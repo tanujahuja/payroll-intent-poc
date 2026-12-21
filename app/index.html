@@ -64,7 +64,7 @@ p{margin:0}
   <div class="icons">
     <button class="logbtn" id="openLog">Behind the scenes</button>
     <button class="ib" data-tip="Notifications. Suggestions will also arrive here once they're turned on." aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot"></span></button>
-    <span class="av" id="avatar" tabindex="0" data-tip="Dana R. · Registered nurse, night shift · Cleveland, Ohio">DR</span>
+    <span class="av" id="avatar" tabindex="0" data-tip="">DR</span>
   </div>
 </header>
 
@@ -237,32 +237,103 @@ p{margin:0}
 </main>
 
 <style>
-.side .in{padding:22px 22px 40px}
-.side h2{font-size:18px;font-weight:600;color:#fff;margin-bottom:4px}
-.side .sub{font-size:14px;color:var(--logsoft);margin-bottom:18px}
-.ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;padding:12px 14px;border:1px solid var(--logline);border-radius:12px;margin-bottom:18px}
-.ctl dt{color:var(--logsoft)}
-.ctl dd{margin:0;color:#fff}
-.stub{border:1px dashed var(--logline);border-radius:12px;padding:18px;color:var(--logsoft);font-size:14px;line-height:1.55}
-.stub b{color:var(--sky);font-weight:600}
-.closeLog{display:none;float:right;background:none;border:1px solid var(--logline);color:var(--logink);border-radius:999px;padding:4px 12px;cursor:pointer}
+.side .in{padding:20px 20px 40px}
+.side h2{font-size:18px;font-weight:600;color:#fff}
+.side .sub{font-size:14px;color:var(--logsoft);margin:2px 0 14px}
+.who{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--logline);border-radius:12px;margin-bottom:14px;flex-wrap:wrap}
+.who b{color:#fff;font-weight:600;display:block}
+.who span{font-size:13px;color:var(--logsoft)}
+.who .acts{display:flex;gap:6px}
+.sbtn{background:none;border:1px solid var(--logline);color:var(--logink);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px;min-height:34px}
+.sbtn:hover{border-color:var(--sky);color:#fff}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--logline);margin-bottom:14px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--logsoft);padding:8px 10px;cursor:pointer;font-size:14px;min-height:40px}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--sky)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.log li{border:1px solid var(--logline);border-radius:10px;padding:10px 12px;animation:in .3s both}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+.log .t{font-size:12px;color:var(--logsoft);display:flex;justify-content:space-between;gap:8px}
+.log .tag{font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;background:#1b3550;color:var(--sky)}
+.log .tag.rec{background:#2b2a4a;color:#c8bcff}
+.log .tag.out{background:#3a2b22;color:#ffc4a8}
+.log p{font-size:14px;color:var(--logink);margin-top:4px;line-height:1.45}
+.log details{margin-top:6px}
+.log summary{font-size:12.5px;color:var(--sky);cursor:pointer;list-style:none}
+.log summary::-webkit-details-marker{display:none}
+.log summary::before{content:"+ ";font-weight:700}
+.log details[open] summary::before{content:"− "}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;margin-top:6px}
+.kv dt{color:var(--logsoft)}
+.kv dd{margin:0;color:var(--logink);overflow-wrap:anywhere}
+.kv code{font:12px ui-monospace,Menlo,Consolas,monospace;color:#bfe3f2}
+.know h3{font-size:13px;color:var(--logsoft);font-weight:600;margin:16px 0 6px}
+.know h3:first-child{margin-top:0}
+.facts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.facts li{font-size:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 10px;border-radius:8px;background:#13263a}
+.facts small{font-size:11.5px;color:var(--logsoft);white-space:nowrap}
+.facts li.hot{box-shadow:inset 3px 0 0 var(--accent)}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.counts div{background:#13263a;border-radius:8px;padding:8px;text-align:center}
+.counts b{display:block;font-size:20px;color:#fff;font-weight:600}
+.counts span{font-size:11.5px;color:var(--logsoft)}
+.inputs{font-size:13px;color:var(--logsoft);margin-top:10px;line-height:1.5}
+.inputs b{color:#fff}
+.next{margin-top:16px;border:1px dashed var(--logline);border-radius:10px;padding:12px;font-size:13px;color:var(--logsoft)}
+.next b{color:var(--sky)}
+.closeLog{display:none;float:right}
 @media(max-width:980px){.closeLog{display:inline-block}}
 </style>
 <aside class="side" id="side" aria-label="Behind the scenes">
   <div class="in">
-    <button class="closeLog" id="closeLog">Close</button>
+    <button class="sbtn closeLog" id="closeLog">Close</button>
     <h2>Behind the scenes</h2>
     <p class="sub">What the platform sees and decides. Employees never see this panel.</p>
-    <dl class="ctl"><dt>Client</dt><dd>Halden Health (fictional)</dd><dt>Employee</dt><dd>Dana R., night-shift nurse</dd><dt>Date</dt><dd>Wednesday, December 16, 2026</dd></dl>
-    <div class="stub"><b>Coming in the next build.</b> Every page visit, search and click will appear here as it happens, with the signals the platform picked up, what it predicted and how confident it was, and which workflow it called.</div>
+    <div class="who"><div><b id="sWho"></b><span id="sWhen"></span></div><div class="acts"><button class="sbtn" id="switchBtn">Switch employee</button><button class="sbtn" id="resetBtn">Start over</button></div></div>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="log" id="tabLog">Live log</button><button role="tab" aria-selected="false" data-tab="know" id="tabKnow">What it knows</button></div>
+    <div id="pLog" role="tabpanel"><ol class="log" id="log"></ol></div>
+    <div id="pKnow" role="tabpanel" class="know" hidden></div>
   </div>
 </aside>
 </div>
 
+<style>
+.start{position:fixed;inset:0;z-index:70;background:rgba(14,26,38,.55);display:none;place-items:center;padding:16px;overflow-y:auto}
+.start.open{display:grid}
+.sbox{background:#fff;border-radius:20px;max-width:760px;width:100%;padding:clamp(20px,3vw,32px)}
+.sbox h1{font-size:clamp(24px,3vw,30px);font-weight:600;letter-spacing:-.015em}
+.sbox .lede{color:var(--ink2);margin:6px 0 18px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.pc{text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:14px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:150px}
+.pc:hover{border-color:var(--brand)}
+.pc[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand2)}
+.pc .av{margin-bottom:6px;color:#fff}
+.pc b{font-size:16px;font-weight:600}
+.pc span{font-size:13px;color:var(--ink2);line-height:1.35}
+.pc em{font-style:normal;font-size:13px;color:var(--brand);margin-top:auto}
+.dates{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+.dates button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;text-align:left;min-height:52px}
+.dates button b{display:block;font-size:15px;font-weight:600}
+.dates button span{font-size:12.5px;color:var(--ink2)}
+.dates button[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand2)}
+.dates button:disabled{opacity:.45;cursor:not-allowed}
+.sfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.sfoot p{font-size:13px;color:var(--ink2);max-width:46ch}
+</style>
+<div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div class="sbox">
+    <h1 id="stTitle">Who are you today?</h1>
+    <p class="lede">Pick a Halden employee and a day. The portal loads their records; everything else is up to you.</p>
+    <div class="pcards" id="pcards"></div>
+    <div class="dates" id="dates" role="group" aria-label="Day"></div>
+    <div class="sfoot"><p>Each visit starts fresh. What you do stays in this browser tab only.</p><button class="cta" id="enter">Enter the portal</button></div>
+  </div>
+</div>
+
 <script src="content.js"></script>
+<script src="personas.js"></script>
 <script>
 {
-const C = window.CONTENT;
+const C = window.CONTENT, P = window.PERSONAS;
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ICON = {
@@ -278,17 +349,158 @@ const ICON = {
 const icon = (d, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[d]}</svg>`;
 const DOM = Object.fromEntries(C.domains.map((d) => [d.id, d]));
 const ARTS = C.articles;
+const DOMAIN_IDS = C.domains.map((d) => d.id);
+
+// ---------- dates (date-only strings are handled as local dates) ----------
+const parseD = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const dayDiff = (a, b) => Math.round((parseD(a) - parseD(b)) / 864e5);
+const fmtD = (s, o = { weekday: "long", month: "long", day: "numeric" }) => parseD(s).toLocaleDateString("en-US", o);
+const DATE_INFO = { "2026-09-16": "A quiet week", "2026-11-20": "Payday · open enrollment", "2026-12-18": "Payday · year end" };
+const START_CLOCK = { E0007: 18 * 60 + 40, E0112: 12 * 60 + 15, E0233: 9 * 60 + 5, E0361: 20 * 60 + 30 };
+const clockStr = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${(h % 12) || 12}:${String(mm).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+
+// ---------- session: lives only in this browser tab ----------
+const KEY = "halden-demo-session-v1";
+let S = null;
+function save() { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function loadSaved() { try { return JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+const person = () => P.people[S.pid];
+
+function calendar(date) {
+  const next = P.paydays.find((p) => p >= date);
+  const r = {};
+  r.days_to_payday = next ? dayDiff(next, date) : 14;
+  r.payday_this_week = r.days_to_payday <= 6 ? 1 : 0;
+  const m = parseD(date).getMonth() + 1;
+  r.month = m;
+  r.open_enrollment_days_left = m === 11 ? dayDiff(date.slice(0, 4) + "-11-30", date) + 1 : 0;
+  r.december = m === 12 ? 1 : 0;
+  r.w2_season = m === 1 || (m === 2 && parseD(date).getDate() <= 15) ? 1 : 0;
+  return r;
+}
+function records() {
+  const p = person(), base = Object.assign({}, p.records[S.date]);
+  // Records were taken for the week; shift day-counts to the exact demo date
+  const weekEnd = { "2026-09-16": "2026-09-20", "2026-11-20": "2026-11-22", "2026-12-18": "2026-12-20" }[S.date];
+  const delta = dayDiff(weekEnd, S.date);
+  if (base.life_event_days_ago) base.life_event_days_ago = Math.max(0, base.life_event_days_ago - delta);
+  if (base.expense_oldest_pending_days) base.expense_oldest_pending_days = Math.max(0, base.expense_oldest_pending_days - delta);
+  return Object.assign(base, calendar(S.date));
+}
+function newSession(pid, date) {
+  S = { pid, date, clock: START_CLOCK[pid], log: [], visits: {}, abandoned: {}, searches: [], articles: [], tools: [], feedback: [], asks: 0, openTool: null };
+  const p = person(), r = records();
+  const notable = facts(r).filter((f) => f.hot).length;
+  log("rec", "Records", `Signed in as ${p.name}. Loaded records from HR, payroll, time and benefits for ${fmtD(date)}.`,
+    [["Records on file", `${notable} worth watching (see What it knows)`], ["Source", "Systems of record, not this session"], ["Layer", "Context"]]);
+  save();
+}
+
+// ---------- the log ----------
+function tick() { S.clock += 1 + Math.floor(Math.random() * 2); return clockStr(S.clock); }
+function log(kind, tag, text, kv) {
+  S.log.unshift({ t: tick(), kind, tag, text, kv });
+  save(); drawLog(); drawKnow();
+}
+function drawLog() {
+  $("log").innerHTML = S.log.map((e, i) => `<li><div class="t"><span>${esc(e.t)}</span><span class="tag ${e.kind === "rec" ? "rec" : e.kind === "out" ? "out" : ""}">${esc(e.tag)}</span></div><p>${esc(e.text)}</p>${e.kv && e.kv.length ? `<details${i === 0 ? " open" : ""}><summary>Details</summary><dl class="kv">${e.kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${/^[a-z_0-9]+ = /.test(v) ? `<code>${esc(v)}</code>` : esc(v)}</dd>`).join("")}</dl></details>` : ""}</li>`).join("");
+}
+const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || "th");
+function visit(domain, what, extra = []) {
+  S.visits[domain] = (S.visits[domain] || 0) + 1;
+  const n = S.visits[domain];
+  log("beh", "Behavior", `${what}${n >= 2 ? ` That's the ${ordinal(n)} look at ${DOM[domain].label} this session.` : ""}`,
+    [["Signal", `visits_${domain} = ${n}`], ...extra, ["Source", "In-app behavior"], ["Layer", "Context (prediction arrives next build)"]]);
+}
+
+// ---------- what it knows ----------
+function facts(r) {
+  const p = person(), out = [];
+  const add = (text, src, hot = false) => out.push({ text, src, hot });
+  if (r.net_pay_change_pct && Math.abs(r.net_pay_change_pct) >= 8 && r.new_statement_this_week)
+    add(`Latest paycheck: net pay ${r.net_pay_change_pct < 0 ? "down" : "up"} ${Math.abs(Math.round(r.net_pay_change_pct))}% from the last one`, "Payroll", true);
+  if (r.differential_hours_unpaid) add(`${r.differential_hours_unpaid} night-shift hours paid without their differential`, "Payroll", true);
+  if (r.missed_punches_open) add(`${r.missed_punches_open} missed clock-out not yet fixed`, "Time", true);
+  if (r.overtime_hours >= 8) add(`${r.overtime_hours} overtime hours this week`, "Time");
+  if (r.enrollment_incomplete && r.open_enrollment_days_left) add(`Open enrollment not finished · ${r.open_enrollment_days_left} days left`, "Benefits", true);
+  if (r.enrollment_stalled_retirement) add("Stopped at the retirement step of enrollment", "Benefits", true);
+  if (r.life_event_marriage) add(`Married ${r.life_event_days_ago} days ago`, "HR", true);
+  if (r.life_event_child) add(`New child ${r.life_event_days_ago} days ago`, "HR", true);
+  if (r.dependent_update_pending) add(`Dependent not added yet · ${Math.max(0, 30 - r.life_event_days_ago)} days left in the 30-day window`, "Benefits", true);
+  if (r.onboarding_tasks_open) add(`${r.onboarding_tasks_open} onboarding tasks open`, "HR", true);
+  if (r.direct_deposit_missing) add("No direct deposit on file, so pay arrives as a paper check", "Payroll", true);
+  if (r.bank_change_recent) add("Bank account changed this week", "Payroll", true);
+  if (r.pto_over_carryover) add("More than 40 PTO hours; extra hours expire December 31", "Leave", true);
+  if (r.expense_oldest_pending_days) add(`An expense has waited ${r.expense_oldest_pending_days} days to be submitted (60-day limit)`, "Expenses", r.expense_oldest_pending_days > 40);
+  if (r.moved_recently) add("Moved home in the last 3 weeks", "HR", true);
+  return out;
+}
+function drawKnow() {
+  const p = person(), r = records(), f = facts(r);
+  const tenure = dayDiff(S.date, p.hire_date);
+  const prof = [`${p.title}, ${p.shift.toLowerCase()} shift · ${p.city}, ${p.work_state}`,
+    p.home_state !== p.work_state ? `Lives in ${p.home_state}, works in ${p.work_state}` : null,
+    p.worker_type === "Contractor" ? "Contractor: benefits come through their agency" : null,
+    tenure < 60 ? `Started ${fmtD(p.hire_date, { month: "long", day: "numeric" })} (${tenure} days ago)` : `At Halden since ${parseD(p.hire_date).getFullYear()}`,
+    p.worker_type === "Employee" ? (p.enrolled_401k ? "In the 401(k) plan" : "Not in the 401(k) plan") : null].filter(Boolean);
+  const cal = [r.days_to_payday === 0 ? "Payday is today" : `Payday in ${r.days_to_payday} days`,
+    r.open_enrollment_days_left ? `Open enrollment closes in ${r.open_enrollment_days_left} days` : null,
+    r.december ? "Year end: PTO carryover and 401(k) changes for January" : null].filter(Boolean);
+  const visits = Object.values(S.visits).reduce((a, b) => a + b, 0), ab = Object.values(S.abandoned).reduce((a, b) => a + b, 0);
+  const fromRecords = Object.entries(r).filter(([k, v]) => v && !k.startsWith("site_")).length;
+  const fromSession = Object.keys(S.visits).length + Object.keys(S.abandoned).length + (S.searches.length ? 1 : 0);
+  $("pKnow").innerHTML = `
+    <h3>Profile · HR</h3><ul class="facts">${prof.map((x) => `<li><span>${esc(x)}</span></li>`).join("")}</ul>
+    <h3>On file for ${esc(fmtD(S.date, { month: "long", day: "numeric" }))}</h3>
+    <ul class="facts">${f.length ? f.map((x) => `<li class="${x.hot ? "hot" : ""}"><span>${esc(x.text)}</span><small>${esc(x.src)}</small></li>`).join("") : `<li><span>Nothing unusual on file</span></li>`}</ul>
+    <h3>Calendar</h3><ul class="facts">${cal.map((x) => `<li><span>${esc(x)}</span><small>Rules</small></li>`).join("")}</ul>
+    <h3>This session</h3>
+    <div class="counts"><div><b>${visits}</b><span>page views</span></div><div><b>${S.searches.length}</b><span>searches</span></div><div><b>${S.tools.length}</b><span>tools opened</span></div><div><b>${ab}</b><span>left unfinished</span></div></div>
+    <p class="inputs">Model inputs filled: <b>${fromRecords}</b> from records and the calendar, <b>${fromSession}</b> from this session, out of 87.</p>
+    <div class="next"><b>Next build:</b> after every action, the intent model reads these inputs and the text classifier reads every search. Their predictions will appear in the log.</div>`;
+}
+document.querySelector(".tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+  $("pLog").hidden = b.dataset.tab !== "log"; $("pKnow").hidden = b.dataset.tab !== "know";
+});
+
+// ---------- start screen ----------
+let pick = { pid: "E0007", date: "2026-12-18" };
+const initials = (n) => n.split(/\s+/).map((x) => x[0]).join("").replace(".", "");
+const HINT = { E0007: "Works nights; December paycheck looks short", E0112: "Got married last month", E0233: "Started this month", E0361: "Lives in New Jersey, works in Philadelphia" };
+function drawStart() {
+  $("pcards").innerHTML = Object.values(P.people).map((p) => `<button class="pc" data-pid="${p.id}" aria-pressed="${p.id === pick.pid}"><span class="av">${esc(initials(p.name))}</span><b>${esc(p.name)}</b><span>${esc(p.title)} · ${esc(p.city)}</span><em>${esc(HINT[p.id])}</em></button>`).join("");
+  const avail = Object.keys(P.people[pick.pid].records);
+  if (!avail.includes(pick.date)) pick.date = avail[avail.length - 1];
+  $("dates").innerHTML = P.dates.map((d) => `<button data-date="${d}" aria-pressed="${d === pick.date}" ${avail.includes(d) ? "" : `disabled title="${esc(P.people[pick.pid].first)} hadn't started yet"`}><b>${esc(fmtD(d, { weekday: "short", month: "short", day: "numeric" }))}</b><span>${esc(DATE_INFO[d])}</span></button>`).join("");
+}
+$("pcards").addEventListener("click", (e) => { const b = e.target.closest("[data-pid]"); if (b) { pick.pid = b.dataset.pid; drawStart(); } });
+$("dates").addEventListener("click", (e) => { const b = e.target.closest("[data-date]"); if (b && !b.disabled) { pick.date = b.dataset.date; drawStart(); } });
+$("enter").addEventListener("click", () => { newSession(pick.pid, pick.date); enter(); });
+function openStart() { if (S) pick = { pid: S.pid, date: S.date }; drawStart(); $("start").classList.add("open"); }
+$("switchBtn").addEventListener("click", openStart);
+$("resetBtn").addEventListener("click", () => { try { sessionStorage.removeItem(KEY); } catch (e) {} S = null; openStart(); });
+function enter() {
+  $("start").classList.remove("open");
+  const p = person();
+  $("avatar").textContent = initials(p.name);
+  $("avatar").dataset.tip = `${p.name} · ${p.title} · ${p.city}, ${p.work_state}`;
+  const h = Math.floor(S.clock / 60);
+  $("hello").textContent = `Good ${h < 12 ? "morning" : h < 17 ? "afternoon" : "evening"}, ${p.first} · ${fmtD(S.date)}`;
+  $("sWho").textContent = `${p.name} · ${p.story}`;
+  $("sWhen").textContent = fmtD(S.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  drawLog(); drawKnow(); go("home");
+}
 
 // ---------- navigation ----------
 const VIEWS = ["home", "domain", "article", "results"];
-let stack = [];
 function show(v) {
   VIEWS.forEach((x) => ($("v-" + x).hidden = x !== v));
   $("miniForm").classList.toggle("show", v !== "home");
   $("app").scrollTo({ top: 0 });
 }
-function go(v, arg, push = true) {
-  if (push) stack.push([v, arg]);
+function go(v, arg) {
   if (v === "home") { show("home"); setTimeout(() => $("q").focus(), 0); }
   if (v === "domain") openDomain(arg);
   if (v === "article") openArticle(arg);
@@ -300,18 +512,12 @@ document.addEventListener("click", (e) => {
 $("home").addEventListener("click", () => go("home"));
 
 // ---------- home ----------
-const hour = 19;  // the demo clock: evening, before a night shift
-$("hello").textContent = `Good evening, Dana · Wednesday, December 16`;
 $("scopeLine").insertAdjacentHTML("beforeend", C.domains.map((d) => `<button class="chip" data-go="domain" data-arg="${d.id}">${esc(d.label)}</button>`).join(""));
 $("tiles").innerHTML = C.domains.map((d) => `<button class="tile" data-go="domain" data-arg="${d.id}"><span class="ic">${icon(d.id)}</span><b>${esc(d.label)}</b><span>${esc(d.blurb)}</span></button>`).join("");
-
 const EXAMPLES = ["why is my paycheck smaller this time?", "I forgot to clock out after my shift", "how do I add my husband to my insurance?",
   "do my PTO hours carry over?", "roth or traditional 401k?", "I live in NJ but work in Philly", "where is my W-2?", "I'm moving to another state"];
 let ex = 0;
-function rotate() {
-  if (document.activeElement === $("q") && $("q").value) return;
-  $("q").placeholder = "Try: " + EXAMPLES[ex++ % EXAMPLES.length];
-}
+function rotate() { if (document.activeElement === $("q") && $("q").value) return; $("q").placeholder = "Try: " + EXAMPLES[ex++ % EXAMPLES.length]; }
 rotate(); setInterval(rotate, 3500);
 
 // ---------- domain and article ----------
@@ -323,10 +529,13 @@ function openDomain(id) {
   $("dTitle").textContent = d.label;
   $("dLede").textContent = d.blurb;
   $("dRows").innerHTML = d.intents.map((k) => `<button class="rowb" data-go="article" data-arg="${k}"><span><b>${esc(ARTS[k].title)}</b><small>${esc(ARTS[k].summary)}</small></span><svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`).join("");
-  $("dTools").innerHTML = `<span>Tools:</span>` + d.intents.map((k) => `<button class="chip" data-tool="${esc(ARTS[k].tool)}">${esc(ARTS[k].tool)}</button>`).join("");
+  $("dTools").innerHTML = `<span>Tools:</span>` + d.intents.map((k) => `<button class="chip" data-tool="${esc(ARTS[k].tool)}" data-intent="${k}">${esc(ARTS[k].tool)}</button>`).join("");
+  visit(id, `Opened ${d.label}.`);
 }
+let current = null;
 function openArticle(k) {
   const a = ARTS[k], d = DOM[a.domain];
+  current = k;
   show("article");
   $("aCrumbD").textContent = d.label; $("aCrumbD").dataset.go = "domain"; $("aCrumbD").dataset.arg = d.id;
   $("aCrumb").textContent = a.title;
@@ -335,24 +544,45 @@ function openArticle(k) {
   $("aSteps").innerHTML = a.steps.map((s) => `<li><span>${esc(s)}</span></li>`).join("");
   $("aPolicy").textContent = a.policy;
   $("aTool").innerHTML = `Open ${esc(a.tool.toLowerCase())} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
-  $("aTool").dataset.tool = a.tool;
+  $("aTool").dataset.tool = a.tool; $("aTool").dataset.intent = k;
   $("aRel").innerHTML = d.intents.filter((x) => x !== k).map((x) => `<button data-go="article" data-arg="${x}">${esc(ARTS[x].title)}</button>`).join("");
   [...$("fb").querySelectorAll("button")].forEach((b) => b.setAttribute("aria-pressed", "false"));
   $("fbMsg").textContent = "";
+  S.articles.push(k);
+  const times = S.articles.filter((x) => x === k).length;
+  visit(a.domain, `Read “${a.title}”${times > 1 ? ` again (${ordinal(times)} time)` : ""}.`, [["Article", `${a.id}, from Halden's knowledge base`]]);
 }
 $("fb").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   [...$("fb").querySelectorAll("button")].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-  $("fbMsg").textContent = b.dataset.v === "yes" ? "Thanks, glad it helped." : "Thanks. The assistant will be able to pick up from here.";
+  const yes = b.dataset.v === "yes";
+  $("fbMsg").textContent = yes ? "Thanks, glad it helped." : "Thanks. The assistant will be able to pick up from here.";
+  S.feedback.push([current, yes]);
+  log("out", "Outcome", `Said “${ARTS[current].title}” ${yes ? "answered" : "didn't answer"} the question.`,
+    [["Recorded as", yes ? "resolved by self-service" : "not resolved; likely to ask for help next"], ["Used for", "training labels and article quality"], ["Layer", "Measure"]]);
 });
+
+// ---------- tools (placeholder): opening one is a workflow start; closing it is an abandon ----------
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-tool]"); if (!t) return;
+  const k = t.dataset.intent, d = ARTS[k].domain;
+  S.tools.push(k); S.openTool = k;
   $("tmTitle").textContent = t.dataset.tool; $("toolModal").classList.add("open"); $("tmClose").focus();
+  log("beh", "Behavior", `Opened the ${t.dataset.tool.toLowerCase()} tool.`, [["Signal", `workflow started in ${DOM[d].label}`], ["Source", "In-app behavior"], ["Layer", "Context"]]);
 });
-$("tmClose").addEventListener("click", () => $("toolModal").classList.remove("open"));
-$("toolModal").addEventListener("click", (e) => { if (e.target === $("toolModal")) $("toolModal").classList.remove("open"); });
+function closeTool() {
+  if (!$("toolModal").classList.contains("open")) return;
+  $("toolModal").classList.remove("open");
+  const k = S.openTool; if (!k) return;
+  const d = ARTS[k].domain;
+  S.abandoned[d] = (S.abandoned[d] || 0) + 1; S.openTool = null;
+  log("beh", "Behavior", `Left the ${ARTS[k].tool.toLowerCase()} tool without finishing.`,
+    [["Signal", `abandoned_${d} = ${S.abandoned[d]}`], ["Why it matters", "an unfinished workflow is one of the clearest signs of a live need"], ["Source", "In-app behavior"], ["Layer", "Context"]]);
+}
+$("tmClose").addEventListener("click", closeTool);
+$("toolModal").addEventListener("click", (e) => { if (e.target === $("toolModal")) closeTool(); });
 
-// ---------- search (plain word matching for now; the text classifier replaces it later) ----------
+// ---------- search (plain word matching for now; the text classifier replaces it next) ----------
 const STOP = new Set("a an the i im i'm my me is are was were be to of in on for and or it its this that do does did how what why when where which who can could should would will with at by from about after before up out am have has had get got so if not no but there their they you your our we as just still".split(" "));
 const toks = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w && !STOP.has(w));
 function lev1(a, b) {
@@ -391,9 +621,11 @@ function runSearch(q) {
   const qt = toks(q);
   const scored = INDEX.map((e) => Object.assign(score(qt, e), { a: e.a })).filter((r) => r.s > 0).sort((x, y) => y.s - x.s);
   const top = scored[0];
+  S.searches.push(q);
   if (!qt.length || !top || top.s < 1.6) {
     $("rMeta").textContent = "";
     $("rList").innerHTML = `<div class="oos"><h2>That's outside what this portal can help with</h2><p>It covers your pay and HR at Halden. Try rephrasing, or pick a topic:</p><div class="scope">${C.domains.map((d) => `<button class="chip" data-go="domain" data-arg="${d.id}">${esc(d.label)}</button>`).join("")}</div></div>`;
+    log("out", "Gap", `Searched “${q}”. Nothing in scope matched.`, [["Signal", `searches = ${S.searches.length}`], ["Recorded as", "an out-of-scope question, to review for missing content"], ["Layer", "Measure"]]);
     return;
   }
   const list = scored.filter((r) => r.s >= Math.max(1.2, top.s * 0.45)).slice(0, 5);
@@ -401,6 +633,7 @@ function runSearch(q) {
   const hl = (text, hits) => esc(text).replace(new RegExp(`\\b(${hits.map((h) => h.replace(/[^a-z0-9]/g, "")).filter(Boolean).join("|")})\\w*`, "gi"), "<mark>$&</mark>");
   $("rList").innerHTML = list.map((r) => `<button class="hit" data-go="article" data-arg="${r.a.intent}"><span class="d">${esc(DOM[r.a.domain].label)}</span><b>${esc(r.a.title)}</b><p>${r.hits.length ? hl(r.a.summary, r.hits) : esc(r.a.summary)}</p></button>`).join("") +
     `<p class="more">Not what you meant? Try different words, or <button data-go="domain" data-arg="${top.a.domain}">browse ${esc(DOM[top.a.domain].label.toLowerCase())}</button>.</p>`;
+  log("beh", "Behavior", `Searched “${q}”.`, [["Signal", `searches = ${S.searches.length}`], ["Portal showed", `${list.length} article${list.length > 1 ? "s" : ""}, first “${top.a.title}” (word match)`], ["Next build", "the text classifier reads this and scores all 24 intents"], ["Source", "In-app behavior"]]);
 }
 function submit(e, input) {
   e.preventDefault();
@@ -411,19 +644,26 @@ function submit(e, input) {
 $("bigForm").addEventListener("submit", (e) => submit(e, $("q")));
 $("miniForm").addEventListener("submit", (e) => submit(e, $("miniQ")));
 document.addEventListener("keydown", (e) => {
-  if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); ($("v-home").hidden ? $("miniQ") : $("q")).focus(); }
-  if (e.key === "Escape") $("toolModal").classList.remove("open");
+  if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName) && !$("start").classList.contains("open")) { e.preventDefault(); ($("v-home").hidden ? $("miniQ") : $("q")).focus(); }
+  if (e.key === "Escape") closeTool();
 });
 
 // ---------- small things ----------
 let tt;
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2600); }
-$("fab").addEventListener("click", () => toast("The assistant arrives in the next build."));
-document.querySelectorAll(".stuck .ghost").forEach((b) => b.addEventListener("click", () => toast(b.dataset.tip)));
+function askAttempt(what) {
+  S.asks++;
+  log("beh", "Behavior", `Tried to ${what}.`, [["Signal", "about to ask for help"], ["Next build", "the in-the-moment answer combines what they type with everything above"], ["Source", "In-app behavior"]]);
+}
+$("fab").addEventListener("click", () => { toast("The assistant arrives in the next build."); askAttempt("open the assistant"); });
+document.querySelectorAll(".stuck .ghost").forEach((b) => b.addEventListener("click", () => { toast(b.dataset.tip); askAttempt(b.textContent.toLowerCase()); }));
 $("openLog").addEventListener("click", () => $("side").classList.add("open"));
 $("closeLog").addEventListener("click", () => $("side").classList.remove("open"));
 
-go("home");
+// ---------- boot: resume this tab's session, or ask who you are ----------
+const saved = loadSaved();
+if (saved && P.people[saved.pid] && P.people[saved.pid].records[saved.date]) { S = saved; enter(); }
+else openStart();
 }
 </script>
 </body>
