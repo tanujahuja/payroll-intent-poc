@@ -11,6 +11,7 @@
 <style>
 :root{color-scheme:light;--ink:#18212b;--ink2:#5b6672;--line:#e3e8ed;--soft:#f5f7f9;--brand:#0f5f7a;--brand2:#e7f2f6;--accent:#e0623e;--ok:#1d7a4a;--bg:#ffffff;--log:#0e1a26;--logink:#d9e3ec;--logsoft:#8fa3b5;--logline:#22344a;--sky:#7cc4e0}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
 button,input{font:inherit;color:inherit}
@@ -63,7 +64,7 @@ p{margin:0}
   </form>
   <div class="icons">
     <button class="logbtn" id="openLog">Behind the scenes</button>
-    <button class="ib" data-tip="Notifications. Suggestions will also arrive here once they're turned on." aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot"></span></button>
+    <button class="ib" id="bell" data-tip="Notifications" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot"></span></button>
     <span class="av" id="avatar" tabindex="0" data-tip="">DR</span>
   </div>
 </header>
@@ -118,6 +119,7 @@ p{margin:0}
     </div>
     <aside class="foryou" aria-labelledby="fy">
       <h2 id="fy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5f7a" stroke-width="2" aria-hidden="true"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/></svg>For you</h2>
+      <div id="recs"></div>
       <div class="empty" id="fyEmpty">
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5b6672" stroke-width="1.4" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
         <p>Nothing needs your attention right now.</p>
@@ -144,6 +146,7 @@ p{margin:0}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center}
 .tools span{font-size:14px;color:var(--ink2);margin-right:4px}
 </style>
+<div class="inline-rec" id="irec-domain" hidden></div>
 <section class="view" id="v-domain" hidden>
   <nav class="crumbs" aria-label="Breadcrumb"><button data-go="home">Home</button><span aria-hidden="true">/</span><span id="dCrumb"></span></nav>
   <div class="dhead"><div class="ic" id="dIcon"></div><h1 id="dTitle"></h1></div>
@@ -176,6 +179,7 @@ p{margin:0}
 .stuck .row{display:flex;gap:8px;flex-wrap:wrap}
 .ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px;font-size:14px}
 </style>
+<div class="inline-rec" id="irec-article" hidden></div>
 <section class="view" id="v-article" hidden>
   <nav class="crumbs" aria-label="Breadcrumb"><button data-go="home">Home</button><span aria-hidden="true">/</span><button id="aCrumbD"></button><span aria-hidden="true">/</span><span id="aCrumb"></span></nav>
   <div class="art">
@@ -189,7 +193,7 @@ p{margin:0}
     </article>
     <aside>
       <div class="related"><h2>Related</h2><div id="aRel"></div></div>
-      <div class="stuck"><b>Still stuck?</b><div class="row"><button class="ghost tip-up tip-left" data-tip="The assistant arrives in the next build.">Ask the assistant</button><button class="ghost tip-up tip-left" data-tip="Raising a ticket arrives in the next build.">Raise a ticket</button></div></div>
+      <div class="stuck"><b>Still stuck?</b><div class="row"><button class="ghost" id="stuckAsk">Ask the assistant</button><button class="ghost" id="stuckTicket">Raise a ticket</button></div></div>
     </aside>
   </div>
 </section>
@@ -228,12 +232,85 @@ p{margin:0}
 .dlg p{color:var(--ink2);margin-bottom:18px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%)}
+@media(min-width:981px){.toast{left:31%}}
 </style>
-<button class="fab tip-up" id="fab" data-tip="The assistant arrives in the next build. It will already know what you've been looking at." aria-label="Ask the assistant">
+<button class="fab tip-up" id="fab" data-tip="Ask a question in your own words" aria-label="Ask the assistant">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask
 </button>
-<div class="modal" id="toolModal" role="dialog" aria-modal="true" aria-labelledby="tmTitle"><div class="dlg"><h2 id="tmTitle"></h2><p>In the full demo this opens the tool right here, already filled in with your details. It arrives in a later build.</p><button class="cta" id="tmClose">Got it</button></div></div>
+<div class="modal" id="toolModal" role="dialog" aria-modal="true" aria-labelledby="tmTitle"><div class="dlg"><h2 id="tmTitle"></h2><p id="tmBody">In the full demo this opens the tool right here, already filled in with your details. It arrives in the next build.</p><button class="cta" id="tmClose">Got it</button></div></div>
 <div class="toast" id="toast" role="status"></div>
+<style>
+.rec{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 12px 10px;margin-top:10px;position:relative;animation:pop .35s both}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.rec .why{font-size:12px;font-weight:600;color:var(--brand);display:flex;gap:6px;align-items:center}
+.rec .why.dl{color:#b4441f}
+.rec b{display:block;font-size:15px;margin:3px 22px 2px 0;line-height:1.3}
+.rec p{font-size:13.5px;color:var(--ink2);line-height:1.4}
+.rec .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.rec .opts button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;min-height:34px}
+.rec .opts button.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+.rec .x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;background:none;border-radius:50%;cursor:pointer;color:var(--ink2);font-size:18px;line-height:1}
+.rec .x:hover{background:var(--soft)}
+.inline-rec{max-width:980px;margin:0 auto;padding:16px clamp(16px,3vw,28px) 0}
+.inline-rec .rec{margin-top:0;border-color:#cfe3ea;background:#f6fbfd}
+.chat{position:fixed;right:calc(38% + 16px);bottom:16px;width:min(380px,calc(62% - 32px));height:min(560px,calc(100% - 90px));background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(16,40,60,.25);display:none;flex-direction:column;z-index:45;overflow:hidden}
+@media(min-width:1370px){.chat{right:536px}}
+@media(max-width:980px){.chat{right:12px;left:12px;width:auto}}
+.chat.open{display:flex}
+.chat header{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.chat header b{flex:1;font-size:15px}
+.chat header span{font-size:12px;color:var(--ink2);display:block;font-weight:400}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.m{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.45}
+.m.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.m.me{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.m .pol{display:block;margin-top:6px;font-size:13px;color:var(--ink2);border-left:2px solid var(--brand);padding-left:8px}
+.m .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.m .opts button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;min-height:32px;color:var(--ink)}
+.m .opts button.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+.typing{font-size:13px;color:var(--ink2);padding:0 14px 6px;background:var(--soft);min-height:20px}
+.chat form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chat input{flex:1;height:42px;border:1px solid var(--line);border-radius:999px;padding:0 14px;font-size:16px}
+.chat form button{height:42px;border:0;border-radius:999px;background:var(--brand);color:#fff;padding:0 16px;font-weight:600;cursor:pointer}
+.tk .dlg{max-width:520px}
+.tk label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+.tk textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;resize:vertical}
+.sugg{font-size:13.5px;color:var(--ink2);margin-top:8px;min-height:20px}
+.sugg b{color:var(--brand)}
+.drop{border:1.5px dashed #c9d3dc;border-radius:12px;padding:14px;text-align:center;font-size:14px;color:var(--ink2);cursor:pointer;display:block}
+.drop:hover{border-color:var(--brand)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.tk .row{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.loading{position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:90;font-size:15px;color:var(--ink2)}
+.pbars{display:flex;flex-direction:column;gap:6px}
+.pbar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px}
+.pbar .tr{grid-column:1/-1;height:6px;background:#13263a;border-radius:4px;position:relative;margin-top:-2px}
+.pbar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--sky)}
+.pbar .tr i.on{background:var(--accent)}
+.pbar .tr em{position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:#fff;opacity:.7}
+.pbar span:last-of-type{text-align:right;color:#fff}
+.log .tag.pred{background:#1f3a2c;color:#9ee6bf}
+.log .tag.act{background:#3b2140;color:#f3b2ff}
+</style>
+<div class="chat" id="chat" role="dialog" aria-label="Assistant">
+  <header><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f5f7a" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><b>Halden assistant<span>Answers from Halden's policies</span></b><button class="ib" id="chatClose" aria-label="Close assistant">✕</button></header>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="typing" id="typing"></div>
+  <form id="chatForm"><input id="chatIn" autocomplete="off" placeholder="Type your question" aria-label="Message the assistant"><button>Send</button></form>
+</div>
+<div class="modal tk" id="ticket" role="dialog" aria-modal="true" aria-labelledby="tkTitle"><div class="dlg">
+  <h2 id="tkTitle">Raise a ticket</h2>
+  <p style="margin-bottom:0">Payroll replies within one business day. Your recent activity is attached, so you won't have to repeat yourself.</p>
+  <label for="tkText">What's going on?</label>
+  <textarea id="tkText" placeholder="Describe it in your own words"></textarea>
+  <div class="sugg" id="tkSugg" aria-live="polite"></div>
+  <label for="tkFile">Screenshot (optional)</label>
+  <label class="drop" for="tkFile">Add a screenshot or photo<input id="tkFile" type="file" accept="image/*" multiple hidden></label>
+  <div class="thumbs" id="tkThumbs"></div>
+  <div class="row"><button class="ghost" id="tkCancel">Cancel</button><button class="cta" id="tkSend">Send to payroll</button></div>
+</div></div>
+<div class="loading" id="loading">Loading Halden's portal…</div>
 </main>
 
 <style>
@@ -331,6 +408,7 @@ p{margin:0}
 
 <script src="content.js"></script>
 <script src="personas.js"></script>
+<script src="engine.js"></script>
 <script>
 {
 const C = window.CONTENT, P = window.PERSONAS;
@@ -388,11 +466,13 @@ function records() {
   return Object.assign(base, calendar(S.date));
 }
 function newSession(pid, date) {
-  S = { pid, date, clock: START_CLOCK[pid], log: [], visits: {}, abandoned: {}, searches: [], articles: [], tools: [], feedback: [], asks: 0, openTool: null };
+  S = { pid, date, clock: START_CLOCK[pid], log: [], visits: {}, abandoned: {}, searches: [], articles: [], tools: [], feedback: [], asks: 0, openTool: null,
+        textSum: {}, dismissed: [], seen: [], sig: "", chat: [], tickets: [] };
   const p = person(), r = records();
   const notable = facts(r).filter((f) => f.hot).length;
   log("rec", "Records", `Signed in as ${p.name}. Loaded records from HR, payroll, time and benefits for ${fmtD(date)}.`,
     [["Records on file", `${notable} worth watching (see What it knows)`], ["Source", "Systems of record, not this session"], ["Layer", "Context"]]);
+  think("sign-in");
   save();
 }
 
@@ -403,14 +483,15 @@ function log(kind, tag, text, kv) {
   save(); drawLog(); drawKnow();
 }
 function drawLog() {
-  $("log").innerHTML = S.log.map((e, i) => `<li><div class="t"><span>${esc(e.t)}</span><span class="tag ${e.kind === "rec" ? "rec" : e.kind === "out" ? "out" : ""}">${esc(e.tag)}</span></div><p>${esc(e.text)}</p>${e.kv && e.kv.length ? `<details${i === 0 ? " open" : ""}><summary>Details</summary><dl class="kv">${e.kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${/^[a-z_0-9]+ = /.test(v) ? `<code>${esc(v)}</code>` : esc(v)}</dd>`).join("")}</dl></details>` : ""}</li>`).join("");
+  $("log").innerHTML = S.log.map((e, i) => `<li><div class="t"><span>${esc(e.t)}</span><span class="tag ${{rec: "rec", out: "out", pred: "pred", act: "act"}[e.kind] || ""}">${esc(e.tag)}</span></div><p>${esc(e.text)}</p>${e.kv && e.kv.length ? `<details${i === 0 ? " open" : ""}><summary>Details</summary><dl class="kv">${e.kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${/^[a-z_0-9]+ = /.test(v) ? `<code>${esc(v)}</code>` : esc(v)}</dd>`).join("")}</dl></details>` : ""}</li>`).join("");
 }
 const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || "th");
 function visit(domain, what, extra = []) {
   S.visits[domain] = (S.visits[domain] || 0) + 1;
   const n = S.visits[domain];
   log("beh", "Behavior", `${what}${n >= 2 ? ` That's the ${ordinal(n)} look at ${DOM[domain].label} this session.` : ""}`,
-    [["Signal", `visits_${domain} = ${n}`], ...extra, ["Source", "In-app behavior"], ["Layer", "Context (prediction arrives next build)"]]);
+    [["Signal", `visits_${domain} = ${n}`], ...extra, ["Source", "In-app behavior"], ["Layer", "Context"]]);
+  think();
 }
 
 // ---------- what it knows ----------
@@ -448,8 +529,12 @@ function drawKnow() {
     r.december ? "Year end: PTO carryover and 401(k) changes for January" : null].filter(Boolean);
   const visits = Object.values(S.visits).reduce((a, b) => a + b, 0), ab = Object.values(S.abandoned).reduce((a, b) => a + b, 0);
   const fromRecords = Object.entries(r).filter(([k, v]) => v && !k.startsWith("site_")).length;
-  const fromSession = Object.keys(S.visits).length + Object.keys(S.abandoned).length + (S.searches.length ? 1 : 0);
+  const fromSession = Object.keys(S.visits).length + Object.keys(S.abandoned).length + (S.searches.length ? 1 : 0) + Object.keys(S.textSum).length;
+  const pr = Engine.predict(inputs()), bar = Engine.threshold();
   $("pKnow").innerHTML = `
+    <h3>What it predicts right now</h3>
+    <div class="pbars">${pr.needs.slice(0, 4).map((n) => `<div class="pbar"><span>${esc(ARTS[n.id].title)}</span><span>${Math.round(n.p * 100)}%</span><span class="tr"><i class="${n.p >= bar ? "on" : ""}" style="width:${(n.p * 100).toFixed(1)}%"></i><em title="Suggestion bar: 50%"></em></span></div>`).join("")}</div>
+    <p class="inputs">Chance of no need at all: <b>${Math.round(pr.pNone * 100)}%</b>. The white line is the 50% bar for suggesting something.</p>
     <h3>Profile · HR</h3><ul class="facts">${prof.map((x) => `<li><span>${esc(x)}</span></li>`).join("")}</ul>
     <h3>On file for ${esc(fmtD(S.date, { month: "long", day: "numeric" }))}</h3>
     <ul class="facts">${f.length ? f.map((x) => `<li class="${x.hot ? "hot" : ""}"><span>${esc(x.text)}</span><small>${esc(x.src)}</small></li>`).join("") : `<li><span>Nothing unusual on file</span></li>`}</ul>
@@ -457,12 +542,166 @@ function drawKnow() {
     <h3>This session</h3>
     <div class="counts"><div><b>${visits}</b><span>page views</span></div><div><b>${S.searches.length}</b><span>searches</span></div><div><b>${S.tools.length}</b><span>tools opened</span></div><div><b>${ab}</b><span>left unfinished</span></div></div>
     <p class="inputs">Model inputs filled: <b>${fromRecords}</b> from records and the calendar, <b>${fromSession}</b> from this session, out of 87.</p>
-    <div class="next"><b>Next build:</b> after every action, the intent model reads these inputs and the text classifier reads every search. Their predictions will appear in the log.</div>`;
+`;
 }
 document.querySelector(".tabs").addEventListener("click", (e) => {
   const b = e.target.closest("[data-tab]"); if (!b) return;
   document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
   $("pLog").hidden = b.dataset.tab !== "log"; $("pKnow").hidden = b.dataset.tab !== "know";
+});
+
+
+// ---------- model inputs: records + calendar + this session ----------
+function inputs() {
+  const v = records();
+  DOMAIN_IDS.forEach((d) => { v[`visits_${d}`] = S.visits[d] || 0; v[`abandoned_${d}`] = S.abandoned[d] || 0; });
+  v.searches = S.searches.length;
+  for (const [k, p] of Object.entries(S.textSum)) v[`search_text_${k}`] = p;
+  return v;
+}
+const FL = {
+  differential_hours_unpaid: "night hours paid without differential", net_pay_change_pct: "change in net pay", new_statement_this_week: "a new pay statement",
+  overtime_hours: "overtime hours", missed_punches_open: "an unfixed missed punch", enrollment_incomplete: "open enrollment not finished",
+  enrollment_stalled_retirement: "stalled at the retirement step", life_event_days_ago: "a recent life event", dependent_update_pending: "dependent not yet added",
+  life_event_marriage: "a recent marriage", life_event_child: "a new child", moved_recently: "a recent move", moved_to_other_state: "a move to another state",
+  onboarding_tasks_open: "open onboarding tasks", direct_deposit_missing: "no direct deposit on file", bank_change_recent: "a bank change this week",
+  pto_over_carryover: "PTO above the carryover limit", expense_oldest_pending_days: "an unsubmitted expense", open_enrollment_days_left: "open enrollment days left",
+  days_to_payday: "days until payday", payday_this_week: "payday this week", december: "year end", w2_season: "tax-form season", month: "time of year",
+  shift_night: "night shift", lives_other_state: "living in another state", works_philadelphia: "Philadelphia wage tax", contractor: "contractor status",
+  new_hire: "being a new hire", tenure_weeks: "time at Halden", searches: "number of searches", enrolled_401k: "401(k) enrollment",
+};
+function flabel(f) {
+  if (f.startsWith("visits_")) return `${DOM[f.slice(7)].label} page views`;
+  if (f.startsWith("abandoned_")) return `unfinished ${DOM[f.slice(10)].label} workflow`;
+  if (f.startsWith("search_text_")) return `searches about “${ARTS[f.slice(12)].title.toLowerCase()}”`;
+  if (f.startsWith("site_ticket_trend_")) return `recent ${DOM[f.slice(18)].label} tickets at this site`;
+  if (f.startsWith("role_")) return "role";
+  return FL[f] || f.replace(/_/g, " ");
+}
+const pct = (x) => `${Math.round(x * 100)}%`;
+
+// ---------- rules: deadlines are certain, so they don't wait for the model ----------
+function rules(r) {
+  const p = person(), out = [];
+  if (r.enrollment_incomplete && r.open_enrollment_days_left > 0) out.push({ k: "enrollment_choice", rule: "R1 Open enrollment", urgent: r.open_enrollment_days_left <= 5 });
+  if (r.enrollment_stalled_retirement && r.open_enrollment_days_left > 0) out.push({ k: "k401_roth_vs_trad", rule: "R1 Open enrollment", urgent: false });
+  if (r.dependent_update_pending) out.push({ k: "dependent_change", rule: "R2 Life event window", urgent: 30 - r.life_event_days_ago <= 10 });
+  if (r.missed_punches_open) out.push({ k: "missed_punch", rule: "R3 Timesheet cutoff", urgent: true });
+  if (r.bank_change_recent) out.push({ k: "bank_change", rule: "R4 Bank change timing", urgent: true });
+  if (r.direct_deposit_missing) out.push({ k: "direct_deposit_setup", rule: "R8 New hire paperwork", urgent: true });
+  if (r.onboarding_tasks_open) out.push({ k: "onboarding_tasks", rule: "R8 New hire paperwork", urgent: false });
+  if (r.pto_over_carryover) out.push({ k: "pto_carryover", rule: "R7 PTO carryover", urgent: false });
+  if (r.expense_oldest_pending_days > 40) out.push({ k: "expense_claim", rule: "R10 Expense claims", urgent: r.expense_oldest_pending_days >= 55 });
+  return out;
+}
+
+// ---------- recommendation copy: describe the situation, not the surveillance ----------
+function copy(k, r) {
+  const p = person(), daysLeft = Math.max(0, 30 - (r.life_event_days_ago || 0));
+  const C = {
+    pay_change_explain: ["Paycheck looks different?", `Your latest paycheck${r.net_pay_change_pct ? ` is ${r.net_pay_change_pct < 0 ? "down" : "up"} ${Math.abs(Math.round(r.net_pay_change_pct))}%` : " changed"}. See exactly which lines moved.`, "Compare my paychecks"],
+    pay_shift_missing: ["Missing night-shift pay?", r.differential_hours_unpaid ? `${r.differential_hours_unpaid} night hours on your latest check were paid without the $4.00 differential.` : "Check your shift differential and overtime against your hours.", "Review my pay"],
+    comp_breakdown: ["See your full pay picture", "Your pay plus what Halden puts toward your benefits and retirement.", "Open my statement"],
+    w4_update: ["Time to check your W-4?", r.life_event_marriage ? "Getting married often changes how much tax should come out of each check." : "Preview how a change would affect each paycheck.", "Update my W-4"],
+    tax_forms: ["Looking for tax forms?", "Your W-2 and other tax documents are in one place.", "Open tax forms"],
+    multistate_tax: ["Working across state lines?", p.home_state !== p.work_state ? `You live in ${p.home_state} and work in ${p.work_state}. Check both states are set up right.` : "Make sure your work location and tax setup match.", "Check my tax setup"],
+    enrollment_choice: [`Open enrollment closes in ${r.open_enrollment_days_left} days`, "You haven't picked next year's plans yet. Compare costs side by side.", "Compare plans"],
+    benefits_eligibility: ["What can you enroll in?", p.worker_type === "Contractor" ? "As a contractor, your benefits come through your agency. Here's what applies to you." : "See which plans you can join and when coverage starts.", "See my eligibility"],
+    dependent_change: [r.life_event_marriage ? `${daysLeft} days left to add your spouse` : "Adding a dependent?", "Life events let you change coverage within 30 days. It takes about 5 minutes.", "Add a dependent"],
+    k401_roth_vs_trad: ["Roth or traditional?", "See what each choice means for every paycheck. Halden's match applies to both.", "Compare on my pay"],
+    k401_change: ["Changing your 401(k)?", "Set a new percentage and see your take-home pay before you save.", "Change contribution"],
+    k401_match_vesting: ["How much of the match is yours?", "See this year's match and your vested percentage.", "See my vesting"],
+    missed_punch: ["Missed clock-out to fix", `Correct it ${r.days_to_payday > 2 ? `in the next ${r.days_to_payday - 2} days` : "now"} so it's paid on time.`, "Fix my timesheet"],
+    overtime_rules: ["How is your overtime counted?", r.overtime_hours ? `You logged ${r.overtime_hours} overtime hours this week. See how they're paid.` : "See how your shifts count toward overtime.", "Explain my overtime"],
+    expense_claim: [r.expense_oldest_pending_days > 40 ? `An expense is ${r.expense_oldest_pending_days} days old` : "Expenses to claim?", "Expenses must be submitted within 60 days. Add the receipt and you're done.", "Submit expense"],
+    pto_carryover: ["Use your time off before it expires", "Only 40 PTO hours carry past December 31. Plan the rest now.", "Plan my time off"],
+    unpaid_leave: ["Need time off without pay?", "See how unpaid leave affects your pay and benefits before you ask.", "Request leave"],
+    shift_swap: ["Need to swap a shift?", "Find a qualified coworker and send the request in one step.", "Swap a shift"],
+    life_marriage: ["Congratulations! A few things to update", "Benefits, tax withholding and your name, in one checklist.", "Open checklist"],
+    life_child: ["Welcome to the family", "Add your child to your benefits within 30 days.", "Open checklist"],
+    life_move: ["Moved recently?", "Update your address so the right state taxes apply.", "Update address"],
+    onboarding_tasks: [`${r.onboarding_tasks_open || "A few"} setup tasks left`, "Finish them to keep your first weeks smooth.", "See my checklist"],
+    direct_deposit_setup: ["Get paid by direct deposit", r.days_to_payday === 0 ? "Today's pay is a paper check. Set up direct deposit now for your next payday." : "Without it, your pay arrives as a paper check. It takes 2 minutes.", "Set up direct deposit"],
+    bank_change: ["Changed banks?", "See which paycheck goes to your new account.", "Check my deposit"],
+  };
+  return C[k];
+}
+function cardsFor(pr, r) {
+  const out = [], bar = Engine.threshold();
+  for (const x of rules(r)) if (!S.dismissed.includes(x.k) && !out.find((c) => c.k === x.k)) out.push({ k: x.k, src: "rule", rule: x.rule, urgent: x.urgent });
+  const top = pr.needs[0];
+  if (top.p >= bar && !S.dismissed.includes(top.id)) {
+    const ex = out.find((c) => c.k === top.id);
+    if (ex) { ex.model = top.p; } else out.unshift({ k: top.id, src: "model", model: top.p });
+  }
+  return out.slice(0, 3);
+}
+function cardHTML(c, r) {
+  const [title, body, cta] = copy(c.k, r);
+  const why = c.src === "ticket" ? "Your ticket" : c.src === "rule" ? (c.urgent ? "Deadline" : "Coming up") : "Suggested for you";
+  return `<div class="rec" data-k="${c.k}"><span class="why ${c.src === "rule" && c.urgent ? "dl" : ""}">${esc(why)}</span><b>${esc(c.title || title)}</b><p>${esc(c.body || body)}</p>
+    <div class="opts"><button class="pri" data-act="tool" data-k="${c.k}">${esc(cta)}</button><button data-act="article" data-k="${c.k}">How it works</button></div>
+    ${c.src === "ticket" ? "" : `<button class="x" data-act="dismiss" data-k="${c.k}" aria-label="Dismiss this suggestion" title="Not now">×</button>`}</div>`;
+}
+let CARDS = [];
+function drawCards() {
+  const r = records();
+  const ticketCards = S.tickets.slice(-1).map((t) => ({ k: t.k, src: "ticket", title: `Ticket ${t.id} sent`, body: `Payroll replies within one business day. While you wait, this may already fix it.` }));
+  const all = [...ticketCards, ...CARDS].slice(0, 3);
+  $("recs").innerHTML = all.map((c) => cardHTML(c, r)).join("");
+  $("fyEmpty").hidden = all.length > 0;
+  for (const v of ["domain", "article"]) {
+    const el = $("irec-" + v), c = all.find((x) => x.src !== "ticket" && !(v === "article" && x.k === current));
+    el.hidden = !c || $("v-" + v).hidden; el.innerHTML = c ? cardHTML(c, r) : "";
+  }
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const k = b.dataset.k, a = ARTS[k];
+  if (b.dataset.act === "dismiss") {
+    S.dismissed.push(k);
+    log("out", "Outcome", `Dismissed the suggestion “${copy(k, records())[0]}”.`, [["Recorded as", "not useful right now; won't show again this session"], ["Used for", "tuning the bar and the copy"], ["Layer", "Measure"]]);
+    think(); return;
+  }
+  log("act", "Action", `Accepted the suggestion: ${b.dataset.act === "tool" ? `opened ${a.tool.toLowerCase()}` : `read “${a.title}”`}.`,
+    [["Recorded as", "suggestion accepted"], ["Workflow called", b.dataset.act === "tool" ? a.tool : `knowledge article ${a.id}`], ["Layer", "Activation"]]);
+  if (b.dataset.act === "tool") openTool(k); else go("article", k);
+});
+
+// ---------- think: predict after every action, decide, explain ----------
+function think(trigger) {
+  const v = inputs(), pr = Engine.predict(v), r = records(), bar = Engine.threshold();
+  const top = pr.needs[0];
+  CARDS = cardsFor(pr, r);
+  const sig = `${top.id}:${Math.round(top.p * 20)}:${CARDS.map((c) => c.k + c.src).join(",")}`;
+  const newCards = CARDS.filter((c) => !S.seen.includes(c.k));
+  newCards.forEach((c) => S.seen.push(c.k));
+  if (newCards.length) document.querySelector("#bell .dot").style.display = "block";
+  if (sig !== S.sig || trigger) {
+    S.sig = sig;
+    const dr = top.p >= 0.15 ? Engine.drivers(v, top.id).map((d) => `${flabel(d.f)} (+${Math.round(d.delta * 100)} pts)`) : [];
+    const shown = top.p >= bar;
+    const fired = rules(r);
+    const text = trigger === "sign-in"
+      ? (fired.length ? `From records alone: ${fired.length} deadline${fired.length > 1 ? "s" : ""} to surface.${top.p >= 0.05 ? ` Most likely need so far: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}).` : ""}` : top.p < 0.05 ? `From records alone, there's no sign of a need (${pct(pr.pNone)} chance of none).` : `From records alone, nothing is certain yet. Most likely need: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}), ${shown ? "above" : "below"} the 50% bar.`)
+      : top.p < 0.05 ? `No sign of a need right now (${pct(pr.pNone)} chance of none), so the panel stays quiet.` : `Most likely need: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}). ${shown ? (S.dismissed.includes(top.id) ? "Above the bar, but dismissed earlier, so it stays hidden." : "Above the 50% bar, so it's suggested in For you.") : "Below the 50% bar, so the panel stays quiet."}`;
+    log("pred", "Prediction", text, [
+      ["Top needs", pr.needs.slice(0, 3).map((n) => `${ARTS[n.id].title} ${pct(n.p)}`).join(" · ")],
+      ["No need at all", pct(pr.pNone)],
+      ...(dr.length ? [["Driven by", dr.join(", ")]] : []),
+      ["Rules fired", fired.length ? fired.map((x) => `${x.rule} → ${ARTS[x.k].title}`).join("; ") : "none"],
+      ["Showing", CARDS.length ? CARDS.map((c) => `${copy(c.k, r)[0]} (${c.src === "rule" ? "rule" : "model"})`).join("; ") : "nothing"],
+      ...(newCards.length ? [["Channel", "in-app card and the bell. Proactive email is limited to one a week (guardrail G3)."]] : []),
+      ["Layer", "Prediction and decision"]]);
+  } else if (S.log[0]) {
+    S.log[0].kv = (S.log[0].kv || []).concat([["Prediction", `no change: ${ARTS[top.id].title} ${pct(top.p)}`]]);
+    save(); drawLog(); drawKnow();
+  }
+  drawCards(); save();
+}
+$("bell").addEventListener("click", () => {
+  document.querySelector("#bell .dot").style.display = "none";
+  go("home"); setTimeout(() => document.querySelector(".foryou").scrollIntoView({ behavior: "smooth", block: "center" }), 50);
 });
 
 // ---------- start screen ----------
@@ -491,6 +730,7 @@ function enter() {
   $("sWho").textContent = `${p.name} · ${p.story}`;
   $("sWhen").textContent = fmtD(S.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
   drawLog(); drawKnow(); go("home");
+  think(); $("msgs").innerHTML = ""; S.chat.forEach((m) => addMsg(m.who, m.html, false));
 }
 
 // ---------- navigation ----------
@@ -499,6 +739,7 @@ function show(v) {
   VIEWS.forEach((x) => ($("v-" + x).hidden = x !== v));
   $("miniForm").classList.toggle("show", v !== "home");
   $("app").scrollTo({ top: 0 });
+  if (S) setTimeout(drawCards, 0);
 }
 function go(v, arg) {
   if (v === "home") { show("home"); setTimeout(() => $("q").focus(), 0); }
@@ -560,15 +801,19 @@ $("fb").addEventListener("click", (e) => {
   S.feedback.push([current, yes]);
   log("out", "Outcome", `Said “${ARTS[current].title}” ${yes ? "answered" : "didn't answer"} the question.`,
     [["Recorded as", yes ? "resolved by self-service" : "not resolved; likely to ask for help next"], ["Used for", "training labels and article quality"], ["Layer", "Measure"]]);
+  if (!yes) setTimeout(() => openChat(`I read “${ARTS[current].title}” but it didn't answer my question.`, current), 400);
 });
 
 // ---------- tools (placeholder): opening one is a workflow start; closing it is an abandon ----------
+function openTool(k) {
+  const d = ARTS[k].domain;
+  S.tools.push(k); S.openTool = k;
+  $("tmTitle").textContent = ARTS[k].tool; $("toolModal").classList.add("open"); $("tmClose").focus();
+  log("beh", "Behavior", `Opened the ${ARTS[k].tool.toLowerCase()} tool.`, [["Signal", `workflow started in ${DOM[d].label}`], ["Source", "In-app behavior"], ["Layer", "Context"]]);
+}
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-tool]"); if (!t) return;
-  const k = t.dataset.intent, d = ARTS[k].domain;
-  S.tools.push(k); S.openTool = k;
-  $("tmTitle").textContent = t.dataset.tool; $("toolModal").classList.add("open"); $("tmClose").focus();
-  log("beh", "Behavior", `Opened the ${t.dataset.tool.toLowerCase()} tool.`, [["Signal", `workflow started in ${DOM[d].label}`], ["Source", "In-app behavior"], ["Layer", "Context"]]);
+  openTool(t.dataset.intent);
 });
 function closeTool() {
   if (!$("toolModal").classList.contains("open")) return;
@@ -578,6 +823,7 @@ function closeTool() {
   S.abandoned[d] = (S.abandoned[d] || 0) + 1; S.openTool = null;
   log("beh", "Behavior", `Left the ${ARTS[k].tool.toLowerCase()} tool without finishing.`,
     [["Signal", `abandoned_${d} = ${S.abandoned[d]}`], ["Why it matters", "an unfinished workflow is one of the clearest signs of a live need"], ["Source", "In-app behavior"], ["Layer", "Context"]]);
+  think();
 }
 $("tmClose").addEventListener("click", closeTool);
 $("toolModal").addEventListener("click", (e) => { if (e.target === $("toolModal")) closeTool(); });
@@ -619,21 +865,32 @@ function runSearch(q) {
   $("miniQ").value = q;
   $("rTitle").textContent = `“${q}”`;
   const qt = toks(q);
-  const scored = INDEX.map((e) => Object.assign(score(qt, e), { a: e.a })).filter((r) => r.s > 0).sort((x, y) => y.s - x.s);
-  const top = scored[0];
+  const words = Object.fromEntries(INDEX.map((e) => [e.a.intent, score(qt, e)]));
+  const tp = Engine.textProba(q);
+  const pt = Object.fromEntries(tp.classes.map((c, i) => [c, tp.p[i]]));
+  const maxW = Math.max(0.0001, ...Object.values(words).map((w) => w.s));
+  const ranked = Object.keys(ARTS).map((k) => ({ a: ARTS[k], s: 0.7 * pt[k] + 0.3 * words[k].s / maxW, hits: words[k].hits })).sort((x, y) => y.s - x.s);
+  const top3 = tp.classes.map((c, i) => [c, tp.p[i]]).sort((x, y) => y[1] - x[1]).slice(0, 3);
+  const wordTop = Math.max(...Object.values(words).map((w) => w.s));
   S.searches.push(q);
-  if (!qt.length || !top || top.s < 1.6) {
+  if (!qt.length || (top3[0][1] < 0.3 && wordTop < 1.6)) {
     $("rMeta").textContent = "";
     $("rList").innerHTML = `<div class="oos"><h2>That's outside what this portal can help with</h2><p>It covers your pay and HR at Halden. Try rephrasing, or pick a topic:</p><div class="scope">${C.domains.map((d) => `<button class="chip" data-go="domain" data-arg="${d.id}">${esc(d.label)}</button>`).join("")}</div></div>`;
-    log("out", "Gap", `Searched “${q}”. Nothing in scope matched.`, [["Signal", `searches = ${S.searches.length}`], ["Recorded as", "an out-of-scope question, to review for missing content"], ["Layer", "Measure"]]);
-    return;
+    log("out", "Gap", `Searched “${q}”. Nothing in scope matched.`, [["Text classifier", top3.map(([c, p]) => `${ARTS[c].title} ${pct(p)}`).join(" · ")], ["Decision", "best guess under 30% and no word match, so it's out of scope"], ["Recorded as", "an out-of-scope question, to review for missing content"], ["Layer", "Measure"]]);
+    think(); return;
   }
-  const list = scored.filter((r) => r.s >= Math.max(1.2, top.s * 0.45)).slice(0, 5);
+  // the search's meaning becomes model input: probabilities added to search_text_<intent>
+  tp.classes.forEach((c, i) => { if (tp.p[i] >= 0.02) S.textSum[c] = +((S.textSum[c] || 0) + tp.p[i]).toFixed(3); });
+  const list = ranked.filter((r, i) => i === 0 || r.s >= Math.max(0.12, ranked[0].s * 0.3)).slice(0, 4);
   $("rMeta").textContent = list.length === 1 ? "1 article matches" : `${list.length} articles match, best first`;
-  const hl = (text, hits) => esc(text).replace(new RegExp(`\\b(${hits.map((h) => h.replace(/[^a-z0-9]/g, "")).filter(Boolean).join("|")})\\w*`, "gi"), "<mark>$&</mark>");
-  $("rList").innerHTML = list.map((r) => `<button class="hit" data-go="article" data-arg="${r.a.intent}"><span class="d">${esc(DOM[r.a.domain].label)}</span><b>${esc(r.a.title)}</b><p>${r.hits.length ? hl(r.a.summary, r.hits) : esc(r.a.summary)}</p></button>`).join("") +
-    `<p class="more">Not what you meant? Try different words, or <button data-go="domain" data-arg="${top.a.domain}">browse ${esc(DOM[top.a.domain].label.toLowerCase())}</button>.</p>`;
-  log("beh", "Behavior", `Searched “${q}”.`, [["Signal", `searches = ${S.searches.length}`], ["Portal showed", `${list.length} article${list.length > 1 ? "s" : ""}, first “${top.a.title}” (word match)`], ["Next build", "the text classifier reads this and scores all 24 intents"], ["Source", "In-app behavior"]]);
+  const hl = (text, hits) => hits.length ? esc(text).replace(new RegExp(`\\b(${hits.map((h) => h.replace(/[^a-z0-9]/g, "")).filter(Boolean).join("|")})\\w*`, "gi"), "<mark>$&</mark>") : esc(text);
+  $("rList").innerHTML = list.map((r) => `<button class="hit" data-go="article" data-arg="${r.a.intent}"><span class="d">${esc(DOM[r.a.domain].label)}</span><b>${esc(r.a.title)}</b><p>${hl(r.a.summary, r.hits)}</p></button>`).join("") +
+    `<p class="more">Not what you meant? Try different words, ask the <button id="moreAsk">assistant</button>, or <button data-go="domain" data-arg="${list[0].a.domain}">browse ${esc(DOM[list[0].a.domain].label.toLowerCase())}</button>.</p>`;
+  $("moreAsk").addEventListener("click", () => openChat(q));
+  log("beh", "Behavior", `Searched “${q}”.`, [["Text classifier", top3.map(([c, p]) => `${ARTS[c].title} ${pct(p)}`).join(" · ")],
+    ["Signal", `searches = ${S.searches.length}; search_text_${top3[0][0]} = ${(S.textSum[top3[0][0]] || 0).toFixed(2)}`],
+    ["Results", "ranked 70% by the classifier, 30% by word match (notebook 04)"], ["Source", "In-app behavior"], ["Layer", "Context"]]);
+  think();
 }
 function submit(e, input) {
   e.preventDefault();
@@ -645,7 +902,108 @@ $("bigForm").addEventListener("submit", (e) => submit(e, $("q")));
 $("miniForm").addEventListener("submit", (e) => submit(e, $("miniQ")));
 document.addEventListener("keydown", (e) => {
   if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName) && !$("start").classList.contains("open")) { e.preventDefault(); ($("v-home").hidden ? $("miniQ") : $("q")).focus(); }
-  if (e.key === "Escape") closeTool();
+  if (e.key === "Escape") { closeTool(); $("ticket").classList.remove("open"); }
+});
+
+// ---------- assistant: what they type, combined with their situation ----------
+function addMsg(who, html, keep = true) {
+  $("msgs").insertAdjacentHTML("beforeend", `<div class="m ${who}">${html}</div>`);
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+  if (keep) { S.chat.push({ who, html }); save(); }
+}
+function openChat(prefill, fromArticle) {
+  $("chat").classList.add("open"); $("chatIn").focus();
+  if (!S.chat.length) {
+    const c = CARDS[0], p = person();
+    if (c) addMsg("bot", `Hi ${esc(p.first)}. Is this about this?<b style="display:block;margin-top:4px">${esc(copy(c.k, records())[0])}</b><span class="opts"><button class="pri" data-chat="pick" data-k="${c.k}">Yes, that's it</button><button data-chat="other">Something else</button></span>`);
+    else addMsg("bot", `Hi ${esc(p.first)}. What can I help with? Ask in your own words.`);
+    S.asks++;
+    log("beh", "Behavior", "Opened the assistant.", [["Opening line", c ? `offered “${copy(c.k, records())[0]}” first, from the current suggestion` : "plain greeting: nothing above the bar"], ["Signal", "now asking for help; the in-the-moment mode takes over"], ["Layer", "Activation"]]);
+  }
+  if (prefill) { $("chatIn").value = prefill; }
+}
+function answer(k, how) {
+  const a = ARTS[k];
+  addMsg("bot", `${esc(a.summary)}<span class="pol">${esc(a.policy)}</span><span class="opts"><button class="pri" data-chat="tool" data-k="${k}">${esc(copy(k, records())[2])}</button><button data-chat="read" data-k="${k}">Read more</button></span>`);
+  setTimeout(() => addMsg("bot", `Did that answer it?<span class="opts"><button data-chat="yes" data-k="${k}">Yes</button><button data-chat="no" data-k="${k}">No, I still need help</button></span>`), 350);
+  const fired = rules(records()).filter((x) => x.k === k).map((x) => x.rule);
+  log("act", "Action", `Assistant answered with “${a.title}”.`, [["How chosen", how], ["Knowledge", `${a.id}: ${a.policy}`], ["Rules", fired.length ? fired.join("; ") : "none apply"], ["Next step offered", a.tool], ["Layer", "Activation"]]);
+}
+$("chatForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = $("chatIn").value.trim(); if (!q) return;
+  $("chatIn").value = ""; addMsg("me", esc(q));
+  $("typing").textContent = "Assistant is typing…";
+  setTimeout(() => {
+    $("typing").textContent = "";
+    const tp = Engine.textProba(q), comb = Engine.combine(tp, inputs());
+    const tTop = Math.max(...tp.p), top = comb[0];
+    const parts = comb.slice(0, 3).map((x) => `${ARTS[x.id].title} ${pct(x.p)} (text ${pct(x.text)} × situation ${pct(x.ctx)})`).join(" · ");
+    if (tTop < 0.3 && top.p < 0.5) {
+      addMsg("bot", `I can help with pay and HR at Halden: pay, tax, benefits, retirement, time, leave, life events and getting set up. Could you say a bit more?<span class="opts"><button data-chat="ticket">Raise a ticket instead</button></span>`);
+      log("out", "Gap", `Asked the assistant “${q}”. Nothing in scope matched.`, [["Combined", parts], ["Decision", "too unsure to answer; asked them to say more"], ["Layer", "Measure"]]);
+    } else if (top.p >= Engine.answerBar()) {
+      log("pred", "In the moment", `Typed “${q}”. Combined with their situation: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}).`, [["Combined", parts], ["Text alone would say", `${ARTS[tp.classes[tp.p.indexOf(tTop)]].title} ${pct(tTop)}`], ["Decision", "above 50%, so answer directly"], ["Layer", "Prediction"]]);
+      answer(top.id, `text classifier × intent model, equal weight (notebook 03)`);
+      const ctx = Engine.predict(inputs()).needs[0];
+      if (ctx.p >= Engine.threshold() && ctx.id !== top.id && !S.dismissed.includes(ctx.id)) {
+        setTimeout(() => addMsg("bot", `Also, is it about this?<b style="display:block;margin-top:4px">${esc(copy(ctx.id, records())[0])}</b>${esc(copy(ctx.id, records())[1])}<span class="opts"><button class="pri" data-chat="pick" data-k="${ctx.id}">Yes, that's it</button></span>`), 700);
+        log("pred", "In the moment", `Their situation points elsewhere too: ${ARTS[ctx.id].title.toLowerCase()} (${pct(ctx.p)}), so the assistant asks about it.`, [["Why", "the intent model is above the 50% bar for a different need than the one the text matched"], ["Layer", "Activation"]]);
+      }
+    } else {
+      addMsg("bot", `Which of these is closest?<span class="opts">${comb.slice(0, 3).map((x) => `<button data-chat="pick" data-k="${x.id}">${esc(ARTS[x.id].title)}</button>`).join("")}</span>`);
+      log("pred", "In the moment", `Typed “${q}”. Not sure enough (${pct(top.p)}), so it asked which one.`, [["Combined", parts], ["Decision", "under 50%: offer the top three instead of guessing"], ["Layer", "Prediction"]]);
+    }
+  }, 500);
+});
+$("msgs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-chat]"); if (!b) return;
+  const k = b.dataset.k, act = b.dataset.chat;
+  if (act === "pick") { addMsg("me", esc(ARTS[k].title)); answer(k, "picked by the employee from the options"); }
+  if (act === "other") addMsg("bot", "Sure. What's going on?");
+  if (act === "tool") openTool(k);
+  if (act === "read") { go("article", k); $("chat").classList.remove("open"); }
+  if (act === "yes") { addMsg("me", "Yes"); addMsg("bot", "Great. I'm here if anything else comes up."); log("out", "Outcome", `Assistant resolved “${ARTS[k].title}”.`, [["Recorded as", "resolved by self-service, no ticket"], ["Layer", "Measure"]]); }
+  if (act === "no") { addMsg("me", "No, I still need help"); addMsg("bot", `Let's get it to payroll. Your details and what you've tried so far go with it.<span class="opts"><button class="pri" data-chat="ticket" data-k="${k}">Raise a ticket</button></span>`); }
+  if (act === "ticket") openTicket(k);
+});
+$("chatClose").addEventListener("click", () => $("chat").classList.remove("open"));
+
+// ---------- tickets: arrive with context, and help starts immediately ----------
+let tkFiles = [], tkTimer;
+function openTicket(k) {
+  $("ticket").classList.add("open");
+  $("tkText").value = k ? `About “${ARTS[k].title}”: ` : "";
+  tkFiles = []; $("tkThumbs").innerHTML = ""; $("tkSugg").textContent = "";
+  $("tkText").focus();
+  log("beh", "Behavior", "Opened the ticket form.", [["Signal", "about to ask for help"], ["Layer", "Context"]]);
+}
+function tkGuess() {
+  const t = $("tkText").value.trim();
+  if (t.length < 8) { $("tkSugg").textContent = ""; return null; }
+  const comb = Engine.combine(Engine.textProba(t), inputs());
+  $("tkSugg").innerHTML = comb[0].p >= 0.35 ? `Looks like: <b>${esc(ARTS[comb[0].id].title)}</b>. It'll go straight to the right payroll team.` : "We'll route it once you add a little more detail.";
+  return comb;
+}
+$("tkText").addEventListener("input", () => { clearTimeout(tkTimer); tkTimer = setTimeout(tkGuess, 300); });
+$("tkFile").addEventListener("change", (e) => {
+  for (const f of e.target.files) { tkFiles.push(f.name); $("tkThumbs").insertAdjacentHTML("beforeend", `<img alt="Attached screenshot" src="${URL.createObjectURL(f)}">`); }
+});
+$("tkCancel").addEventListener("click", () => $("ticket").classList.remove("open"));
+$("tkSend").addEventListener("click", () => {
+  const t = $("tkText").value.trim();
+  if (t.length < 8) { $("tkText").focus(); $("tkSugg").textContent = "Add a sentence about what's going on."; return; }
+  const comb = tkGuess(), top = comb[0], id = "T-" + (2300 + Math.floor(Math.random() * 600));
+  S.tickets.push({ id, k: top.id, text: t }); S.asks++;
+  $("ticket").classList.remove("open"); $("chat").classList.remove("open");
+  toast(`Ticket ${id} sent to payroll`);
+  const hot = facts(records()).filter((f) => f.hot).map((f) => f.text);
+  const recent = S.log.filter((x) => x.kind === "beh").slice(0, 4).map((x) => x.text);
+  log("act", "Ticket", `Ticket ${id} opened. Support gets a brief instead of a blank ticket.`, [
+    ["Likely need", `${ARTS[top.id].title} (${pct(top.p)})`], ["Records on file", hot.length ? hot.join("; ") : "nothing unusual"],
+    ["Recent activity", recent.join(" → ") || "none"], ["Attachments", tkFiles.length ? `${tkFiles.length} screenshot${tkFiles.length > 1 ? "s" : ""}` : "none"],
+    ["Routed to", `Payroll · ${DOM[ARTS[top.id].domain].label} queue`], ["Meanwhile", `employee sees “${ARTS[top.id].tool}” as a next step`], ["Layer", "Activation"]]);
+  go("home"); drawCards();
 });
 
 // ---------- small things ----------
@@ -655,15 +1013,22 @@ function askAttempt(what) {
   S.asks++;
   log("beh", "Behavior", `Tried to ${what}.`, [["Signal", "about to ask for help"], ["Next build", "the in-the-moment answer combines what they type with everything above"], ["Source", "In-app behavior"]]);
 }
-$("fab").addEventListener("click", () => { toast("The assistant arrives in the next build."); askAttempt("open the assistant"); });
-document.querySelectorAll(".stuck .ghost").forEach((b) => b.addEventListener("click", () => { toast(b.dataset.tip); askAttempt(b.textContent.toLowerCase()); }));
+$("fab").addEventListener("click", () => openChat());
+$("stuckAsk").addEventListener("click", () => openChat(`I read “${ARTS[current].title}” and still have a question.`));
+$("stuckTicket").addEventListener("click", () => openTicket(current));
 $("openLog").addEventListener("click", () => $("side").classList.add("open"));
 $("closeLog").addEventListener("click", () => $("side").classList.remove("open"));
 
 // ---------- boot: resume this tab's session, or ask who you are ----------
-const saved = loadSaved();
-if (saved && P.people[saved.pid] && P.people[saved.pid].records[saved.date]) { S = saved; enter(); }
-else openStart();
+Promise.all([fetch("models/text_classifier.json").then((r) => r.json()), fetch("models/intent_model.json").then((r) => r.json())])
+  .then(([tc, im]) => {
+    Engine.load(tc, im);
+    $("loading").remove();
+    const saved = loadSaved();
+    if (saved && saved.textSum && P.people[saved.pid] && P.people[saved.pid].records[saved.date]) { S = saved; enter(); }
+    else openStart();
+  })
+  .catch((err) => { $("loading").textContent = "Couldn't load the models: " + err.message; });
 }
 </script>
 </body>

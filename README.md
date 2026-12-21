@@ -34,7 +34,7 @@ notebooks/
   02_text_classifier.ipynb      reading what employees type
   03_intent_model.ipynb         anticipating needs before anyone asks
   04_knowledge_retrieval.ipynb  answering from the client's own content
-app/                the employee portal (static: index.html, content.js, personas.js)
+app/                the employee portal (static: index.html, engine.js, content.js, personas.js, models/)
 ```
 
 ## Recreate the data
