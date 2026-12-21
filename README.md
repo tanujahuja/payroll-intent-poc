@@ -26,13 +26,14 @@ scripts/
   intents.py        24 intents across 8 domains, with how people phrase them
   01_make_hospital.py        step 2: employees and two years of records
   02_make_training_data.py   step 3: weekly behavior, tickets and the modeling table
+  03_make_app_content.py     builds app/content.js from the intent catalog and knowledge base
 models/             exported models that run in the browser
 notebooks/
   01_data_tour.ipynb            does the data behave like a real hospital's?
   02_text_classifier.ipynb      reading what employees type
   03_intent_model.ipynb         anticipating needs before anyone asks
   04_knowledge_retrieval.ipynb  answering from the client's own content
-app/                Phase 4
+app/                the employee portal (static: index.html + content.js)
 ```
 
 ## Recreate the data

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halden employee portal</title>
+<meta name="claude:search" content="A demo employee self-service portal for a fictional hospital chain, Halden Health. You search in your own words or browse eight topics such as pay, tax and benefits, and open short help articles with a next step. Clean white portal with a dark behind-the-scenes panel beside it. Also called an HR help center or payroll self-service prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#18212b;--ink2:#5b6672;--line:#e3e8ed;--soft:#f5f7f9;--brand:#0f5f7a;--brand2:#e7f2f6;--accent:#e0623e;--ok:#1d7a4a;--bg:#ffffff;--log:#0e1a26;--logink:#d9e3ec;--logsoft:#8fa3b5;--logline:#22344a;--sky:#7cc4e0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.split{display:flex;height:100%}
+.app{flex:1 1 62%;overflow-y:auto;position:relative}
+.side{flex:0 0 38%;max-width:520px;background:var(--log);color:var(--logink);overflow-y:auto}
+@media(max-width:980px){.side{display:none}.side.open{display:block;position:fixed;inset:0;max-width:none;z-index:40}}
+[data-tip]{position:relative}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;background:var(--ink);color:#fff;font-size:13px;line-height:1.35;padding:7px 10px;border-radius:8px;width:max-content;max-width:240px;z-index:30;pointer-events:none;white-space:normal;text-align:left;font-weight:400}
+[data-tip].tip-up:hover::after,[data-tip].tip-up:focus-visible::after{top:auto;bottom:calc(100% + 8px)}
+[data-tip].tip-left:hover::after,[data-tip].tip-left:focus-visible::after{right:auto;left:0}
+</style>
+</head>
+<body>
+<div class="split">
+<main class="app" id="app">
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px clamp(16px,3vw,28px)}
+.brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px;cursor:pointer;border-radius:8px}
+.brand b{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand span{color:var(--ink2);font-size:14px}
+.mini{flex:1;max-width:420px;margin-left:auto;display:none}
+.mini.show{display:block}
+.mini input{width:100%;height:40px;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:0 14px 0 36px;font-size:15px}
+.mini{position:relative}
+.mini svg{position:absolute;left:12px;top:12px}
+.icons{display:flex;gap:6px;margin-left:auto;align-items:center}
+.mini.show + .icons{margin-left:0}
+.ib{width:40px;height:40px;border-radius:50%;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--ink2)}
+.ib:hover{background:var(--soft)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;border:0;cursor:default}
+.dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--accent);display:none}
+.logbtn{display:none;height:36px;border-radius:999px;border:1px solid var(--line);background:#fff;padding:0 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+@media(max-width:560px){.brand span{display:none}.bar{gap:6px}}
+@media(max-width:980px){.logbtn{display:inline-block}}
+</style>
+<header class="bar">
+  <button class="brand" id="home" aria-label="Halden employee portal, home">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#0f5f7a"/><path d="M8 7v14M20 7v14M8 14h12" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <b>Halden</b><span>Employee portal</span>
+  </button>
+  <form class="mini" id="miniForm" role="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b6672" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="miniQ" type="search" placeholder="Search in your own words" aria-label="Search the portal" autocomplete="off">
+  </form>
+  <div class="icons">
+    <button class="logbtn" id="openLog">Behind the scenes</button>
+    <button class="ib" data-tip="Notifications. Suggestions will also arrive here once they're turned on." aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot"></span></button>
+    <span class="av" id="avatar" tabindex="0" data-tip="Dana R. · Registered nurse, night shift · Cleveland, Ohio">DR</span>
+  </div>
+</header>
+
+<style>
+.view{padding:clamp(20px,4vw,44px) clamp(16px,3vw,28px) 120px;max-width:980px;margin:0 auto}
+.hello{color:var(--ink2);font-size:15px}
+.hero h1{font-size:clamp(28px,4vw,40px);font-weight:600;letter-spacing:-.02em;margin:4px 0 20px}
+.big{position:relative}
+.big input{width:100%;height:60px;border:1.5px solid var(--line);border-radius:16px;padding:0 120px 0 52px;font-size:18px;background:#fff;box-shadow:0 2px 10px rgba(16,40,60,.06);transition:border-color .15s,box-shadow .15s}
+.big input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand2)}
+.big svg{position:absolute;left:18px;top:20px}
+.big .go{position:absolute;right:8px;top:8px;height:44px;border:0;border-radius:11px;background:var(--brand);color:#fff;padding:0 18px;font-weight:600;cursor:pointer}
+.big kbd{position:absolute;right:96px;top:19px;font:12px Figtree,sans-serif;color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--soft)}
+@media(max-width:560px){.big kbd{display:none}.big input{padding-right:86px}}
+.scope{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:12px;font-size:14px;color:var(--ink2)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:34px;color:var(--ink)}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+</style>
+<section class="view" id="v-home">
+  <div class="hero">
+    <p class="hello" id="hello"></p>
+    <h1>What do you need help with?</h1>
+    <form class="big" id="bigForm" role="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6672" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" aria-label="Ask in your own words" aria-describedby="scopeLine">
+      <kbd aria-hidden="true">/</kbd>
+      <button class="go" type="submit">Search</button>
+    </form>
+    <div class="scope" id="scopeLine"><span>Ask in your own words about</span></div>
+  </div>
+
+<style>
+.home-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;margin-top:36px;align-items:start}
+@media(max-width:820px){.home-grid{grid-template-columns:minmax(0,1fr)}.foryou{order:-1}}
+.sect{font-size:15px;font-weight:600;color:var(--ink2);margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:16px;cursor:pointer;min-height:132px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.tile:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,40,60,.08)}
+.tile .ic{width:38px;height:38px;border-radius:10px;background:var(--brand2);display:grid;place-items:center;color:var(--brand)}
+.tile b{font-size:16px;font-weight:600}
+.tile span{font-size:13.5px;color:var(--ink2);line-height:1.4}
+.foryou{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--soft)}
+.foryou h2{font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 8px 10px;color:var(--ink2);font-size:14px}
+.empty svg{opacity:.7}
+</style>
+  <div class="home-grid">
+    <div>
+      <p class="sect">Browse by topic</p>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <aside class="foryou" aria-labelledby="fy">
+      <h2 id="fy"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f5f7a" stroke-width="2" aria-hidden="true"><path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/></svg>For you</h2>
+      <div class="empty" id="fyEmpty">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5b6672" stroke-width="1.4" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+        <p>Nothing needs your attention right now.</p>
+        <p style="font-size:13px">Helpful next steps will show up here as you use the portal.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+.crumbs{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink2);margin-bottom:14px;flex-wrap:wrap}
+.crumbs button{background:none;border:0;padding:4px 2px;color:var(--brand);cursor:pointer;font-size:14px}
+.dhead{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.dhead .ic{width:48px;height:48px;border-radius:12px;background:var(--brand2);display:grid;place-items:center;color:var(--brand)}
+.dhead h1{font-size:clamp(26px,3.4vw,34px);font-weight:600;letter-spacing:-.015em}
+.lede{color:var(--ink2);margin-bottom:22px}
+.rows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rowb{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 18px;background:#fff;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;min-height:64px}
+.rowb:last-child{border-bottom:0}
+.rowb:hover{background:var(--soft)}
+.rowb b{display:block;font-weight:600;font-size:16px}
+.rowb small{display:block;color:var(--ink2);font-size:14px;margin-top:2px}
+.rowb .arr{color:var(--ink2);flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center}
+.tools span{font-size:14px;color:var(--ink2);margin-right:4px}
+</style>
+<section class="view" id="v-domain" hidden>
+  <nav class="crumbs" aria-label="Breadcrumb"><button data-go="home">Home</button><span aria-hidden="true">/</span><span id="dCrumb"></span></nav>
+  <div class="dhead"><div class="ic" id="dIcon"></div><h1 id="dTitle"></h1></div>
+  <p class="lede" id="dLede"></p>
+  <div class="rows" id="dRows"></div>
+  <div class="tools" id="dTools"></div>
+</section>
+
+<style>
+.art{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:32px;align-items:start}
+@media(max-width:820px){.art{grid-template-columns:minmax(0,1fr)}}
+.art h1{font-size:clamp(26px,3.4vw,34px);font-weight:600;letter-spacing:-.015em;margin-bottom:10px}
+.sum{font-size:17px;color:var(--ink);margin-bottom:22px}
+.steps{list-style:none;margin:0 0 22px;padding:0;counter-reset:s;display:flex;flex-direction:column;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--brand2);color:var(--brand);font-weight:700;display:grid;place-items:center;font-size:14px}
+.policy{border-left:3px solid var(--brand);background:var(--soft);padding:12px 14px;border-radius:0 10px 10px 0;font-size:15px;margin-bottom:24px}
+.policy b{display:block;font-size:13px;color:var(--brand);margin-bottom:2px}
+.cta{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-weight:600;cursor:pointer;font-size:16px}
+.cta:hover{filter:brightness(1.08)}
+.fb{display:flex;align-items:center;gap:8px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2);flex-wrap:wrap}
+.fb button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+.fb button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.related{border:1px solid var(--line);border-radius:14px;padding:14px}
+.related h2{font-size:14px;color:var(--ink2);font-weight:600;margin-bottom:6px}
+.related button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px;color:var(--brand)}
+.related button:last-child{border-bottom:0}
+.stuck{margin-top:14px;border-radius:14px;background:var(--soft);padding:14px;font-size:14px;color:var(--ink2)}
+.stuck b{display:block;color:var(--ink);font-size:15px;margin-bottom:8px}
+.stuck .row{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px;font-size:14px}
+</style>
+<section class="view" id="v-article" hidden>
+  <nav class="crumbs" aria-label="Breadcrumb"><button data-go="home">Home</button><span aria-hidden="true">/</span><button id="aCrumbD"></button><span aria-hidden="true">/</span><span id="aCrumb"></span></nav>
+  <div class="art">
+    <article>
+      <h1 id="aTitle"></h1>
+      <p class="sum" id="aSum"></p>
+      <ol class="steps" id="aSteps"></ol>
+      <div class="policy"><b>Halden policy</b><span id="aPolicy"></span></div>
+      <button class="cta" id="aTool"></button>
+      <div class="fb" id="fb"><span>Did this answer your question?</span><button data-v="yes" aria-pressed="false">Yes</button><button data-v="no" aria-pressed="false">No</button><span id="fbMsg" aria-live="polite"></span></div>
+    </article>
+    <aside>
+      <div class="related"><h2>Related</h2><div id="aRel"></div></div>
+      <div class="stuck"><b>Still stuck?</b><div class="row"><button class="ghost tip-up tip-left" data-tip="The assistant arrives in the next build.">Ask the assistant</button><button class="ghost tip-up tip-left" data-tip="Raising a ticket arrives in the next build.">Raise a ticket</button></div></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+.res h1{font-size:clamp(22px,3vw,28px);font-weight:600;margin-bottom:4px}
+.res .meta{color:var(--ink2);font-size:14px;margin-bottom:18px}
+.hit{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.hit:hover{border-color:var(--brand)}
+.hit .d{font-size:13px;color:var(--brand);font-weight:600}
+.hit b{display:block;font-size:17px;font-weight:600;margin:2px 0}
+.hit p{font-size:14.5px;color:var(--ink2)}
+.hit mark{background:#fff1c9;color:inherit;border-radius:3px;padding:0 1px}
+.oos{border:1px dashed #c9d3dc;border-radius:16px;padding:22px;background:var(--soft)}
+.oos h2{font-size:19px;font-weight:600;margin-bottom:6px}
+.oos p{color:var(--ink2);margin-bottom:14px}
+.oos .scope{margin-top:0}
+.more{margin-top:14px;font-size:14px;color:var(--ink2)}
+.more button{background:none;border:0;padding:0;color:var(--brand);cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:2px}
+</style>
+<section class="view res" id="v-results" hidden>
+  <nav class="crumbs" aria-label="Breadcrumb"><button data-go="home">Home</button><span aria-hidden="true">/</span><span>Search</span></nav>
+  <h1 id="rTitle"></h1>
+  <p class="meta" id="rMeta" aria-live="polite"></p>
+  <div id="rList"></div>
+</section>
+
+<style>
+.fab{position:fixed;right:calc(38% + 24px);bottom:24px;z-index:25;height:52px;border-radius:999px;border:0;background:var(--ink);color:#fff;padding:0 20px 0 16px;display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(16,40,60,.22)}
+@media(min-width:1370px){.fab{right:544px}}
+@media(max-width:980px){.fab{right:20px}}
+.modal{position:fixed;inset:0;background:rgba(14,26,38,.45);display:none;place-items:center;z-index:50;padding:16px}
+.modal.open{display:grid}
+.dlg{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:24px}
+.dlg h2{font-size:20px;font-weight:600;margin-bottom:8px}
+.dlg p{color:var(--ink2);margin-bottom:18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+<button class="fab tip-up" id="fab" data-tip="The assistant arrives in the next build. It will already know what you've been looking at." aria-label="Ask the assistant">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask
+</button>
+<div class="modal" id="toolModal" role="dialog" aria-modal="true" aria-labelledby="tmTitle"><div class="dlg"><h2 id="tmTitle"></h2><p>In the full demo this opens the tool right here, already filled in with your details. It arrives in a later build.</p><button class="cta" id="tmClose">Got it</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+</main>
+
+<style>
+.side .in{padding:22px 22px 40px}
+.side h2{font-size:18px;font-weight:600;color:#fff;margin-bottom:4px}
+.side .sub{font-size:14px;color:var(--logsoft);margin-bottom:18px}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;padding:12px 14px;border:1px solid var(--logline);border-radius:12px;margin-bottom:18px}
+.ctl dt{color:var(--logsoft)}
+.ctl dd{margin:0;color:#fff}
+.stub{border:1px dashed var(--logline);border-radius:12px;padding:18px;color:var(--logsoft);font-size:14px;line-height:1.55}
+.stub b{color:var(--sky);font-weight:600}
+.closeLog{display:none;float:right;background:none;border:1px solid var(--logline);color:var(--logink);border-radius:999px;padding:4px 12px;cursor:pointer}
+@media(max-width:980px){.closeLog{display:inline-block}}
+</style>
+<aside class="side" id="side" aria-label="Behind the scenes">
+  <div class="in">
+    <button class="closeLog" id="closeLog">Close</button>
+    <h2>Behind the scenes</h2>
+    <p class="sub">What the platform sees and decides. Employees never see this panel.</p>
+    <dl class="ctl"><dt>Client</dt><dd>Halden Health (fictional)</dd><dt>Employee</dt><dd>Dana R., night-shift nurse</dd><dt>Date</dt><dd>Wednesday, December 16, 2026</dd></dl>
+    <div class="stub"><b>Coming in the next build.</b> Every page visit, search and click will appear here as it happens, with the signals the platform picked up, what it predicted and how confident it was, and which workflow it called.</div>
+  </div>
+</aside>
+</div>
+
+<script src="content.js"></script>
+<script>
+{
+const C = window.CONTENT;
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ICON = {
+  pay: '<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/>',
+  tax: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+  benefits: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  retirement: '<path d="M4 18h16M6 18V11M10 18V8M14 18v-5M18 18V6"/>',
+  time: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  leave: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  life: '<path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/>',
+  onboarding: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+};
+const icon = (d, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[d]}</svg>`;
+const DOM = Object.fromEntries(C.domains.map((d) => [d.id, d]));
+const ARTS = C.articles;
+
+// ---------- navigation ----------
+const VIEWS = ["home", "domain", "article", "results"];
+let stack = [];
+function show(v) {
+  VIEWS.forEach((x) => ($("v-" + x).hidden = x !== v));
+  $("miniForm").classList.toggle("show", v !== "home");
+  $("app").scrollTo({ top: 0 });
+}
+function go(v, arg, push = true) {
+  if (push) stack.push([v, arg]);
+  if (v === "home") { show("home"); setTimeout(() => $("q").focus(), 0); }
+  if (v === "domain") openDomain(arg);
+  if (v === "article") openArticle(arg);
+  if (v === "results") runSearch(arg);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-go]"); if (b) { e.preventDefault(); go(b.dataset.go, b.dataset.arg); }
+});
+$("home").addEventListener("click", () => go("home"));
+
+// ---------- home ----------
+const hour = 19;  // the demo clock: evening, before a night shift
+$("hello").textContent = `Good evening, Dana · Wednesday, December 16`;
+$("scopeLine").insertAdjacentHTML("beforeend", C.domains.map((d) => `<button class="chip" data-go="domain" data-arg="${d.id}">${esc(d.label)}</button>`).join(""));
+$("tiles").innerHTML = C.domains.map((d) => `<button class="tile" data-go="domain" data-arg="${d.id}"><span class="ic">${icon(d.id)}</span><b>${esc(d.label)}</b><span>${esc(d.blurb)}</span></button>`).join("");
+
+const EXAMPLES = ["why is my paycheck smaller this time?", "I forgot to clock out after my shift", "how do I add my husband to my insurance?",
+  "do my PTO hours carry over?", "roth or traditional 401k?", "I live in NJ but work in Philly", "where is my W-2?", "I'm moving to another state"];
+let ex = 0;
+function rotate() {
+  if (document.activeElement === $("q") && $("q").value) return;
+  $("q").placeholder = "Try: " + EXAMPLES[ex++ % EXAMPLES.length];
+}
+rotate(); setInterval(rotate, 3500);
+
+// ---------- domain and article ----------
+function openDomain(id) {
+  const d = DOM[id];
+  show("domain");
+  $("dCrumb").textContent = d.label;
+  $("dIcon").innerHTML = icon(id, 26);
+  $("dTitle").textContent = d.label;
+  $("dLede").textContent = d.blurb;
+  $("dRows").innerHTML = d.intents.map((k) => `<button class="rowb" data-go="article" data-arg="${k}"><span><b>${esc(ARTS[k].title)}</b><small>${esc(ARTS[k].summary)}</small></span><svg class="arr" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`).join("");
+  $("dTools").innerHTML = `<span>Tools:</span>` + d.intents.map((k) => `<button class="chip" data-tool="${esc(ARTS[k].tool)}">${esc(ARTS[k].tool)}</button>`).join("");
+}
+function openArticle(k) {
+  const a = ARTS[k], d = DOM[a.domain];
+  show("article");
+  $("aCrumbD").textContent = d.label; $("aCrumbD").dataset.go = "domain"; $("aCrumbD").dataset.arg = d.id;
+  $("aCrumb").textContent = a.title;
+  $("aTitle").textContent = a.title;
+  $("aSum").textContent = a.summary;
+  $("aSteps").innerHTML = a.steps.map((s) => `<li><span>${esc(s)}</span></li>`).join("");
+  $("aPolicy").textContent = a.policy;
+  $("aTool").innerHTML = `Open ${esc(a.tool.toLowerCase())} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+  $("aTool").dataset.tool = a.tool;
+  $("aRel").innerHTML = d.intents.filter((x) => x !== k).map((x) => `<button data-go="article" data-arg="${x}">${esc(ARTS[x].title)}</button>`).join("");
+  [...$("fb").querySelectorAll("button")].forEach((b) => b.setAttribute("aria-pressed", "false"));
+  $("fbMsg").textContent = "";
+}
+$("fb").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  [...$("fb").querySelectorAll("button")].forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  $("fbMsg").textContent = b.dataset.v === "yes" ? "Thanks, glad it helped." : "Thanks. The assistant will be able to pick up from here.";
+});
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-tool]"); if (!t) return;
+  $("tmTitle").textContent = t.dataset.tool; $("toolModal").classList.add("open"); $("tmClose").focus();
+});
+$("tmClose").addEventListener("click", () => $("toolModal").classList.remove("open"));
+$("toolModal").addEventListener("click", (e) => { if (e.target === $("toolModal")) $("toolModal").classList.remove("open"); });
+
+// ---------- search (plain word matching for now; the text classifier replaces it later) ----------
+const STOP = new Set("a an the i im i'm my me is are was were be to of in on for and or it its this that do does did how what why when where which who can could should would will with at by from about after before up out am have has had get got so if not no but there their they you your our we as just still".split(" "));
+const toks = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w && !STOP.has(w));
+function lev1(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, e = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++e > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return e + (a.length - i) + (b.length - j) <= 1;
+}
+const INDEX = Object.values(ARTS).map((a) => {
+  const w = new Map();
+  const add = (text, wt) => toks(text).forEach((t) => w.set(t, Math.max(w.get(t) || 0, wt)));
+  add(a.summary + " " + a.steps.join(" ") + " " + a.policy, 1);
+  add(a.phrasings.join(" ") + " " + DOM[a.domain].words.join(" ") + " " + a.tool, 2);
+  add(a.title, 3);
+  return { a, w };
+});
+function score(qt, entry) {
+  let s = 0; const hits = [];
+  for (const t of qt) {
+    let best = entry.w.get(t) || 0;
+    if (!best && t.length >= 5) for (const [k, v] of entry.w) if (v > best && lev1(t, k)) best = v * 0.8;
+    if (!best && t.length >= 4) for (const [k, v] of entry.w) if (k.length >= 5 && (k.startsWith(t) || t.startsWith(k)) && v * 0.6 > best) best = v * 0.6;
+    if (best) hits.push(t);
+    s += best;
+  }
+  return { s: s / Math.max(2, qt.length) * 2, hits };
+}
+function runSearch(q) {
+  show("results");
+  $("miniQ").value = q;
+  $("rTitle").textContent = `“${q}”`;
+  const qt = toks(q);
+  const scored = INDEX.map((e) => Object.assign(score(qt, e), { a: e.a })).filter((r) => r.s > 0).sort((x, y) => y.s - x.s);
+  const top = scored[0];
+  if (!qt.length || !top || top.s < 1.6) {
+    $("rMeta").textContent = "";
+    $("rList").innerHTML = `<div class="oos"><h2>That's outside what this portal can help with</h2><p>It covers your pay and HR at Halden. Try rephrasing, or pick a topic:</p><div class="scope">${C.domains.map((d) => `<button class="chip" data-go="domain" data-arg="${d.id}">${esc(d.label)}</button>`).join("")}</div></div>`;
+    return;
+  }
+  const list = scored.filter((r) => r.s >= Math.max(1.2, top.s * 0.45)).slice(0, 5);
+  $("rMeta").textContent = list.length === 1 ? "1 article matches" : `${list.length} articles match, best first`;
+  const hl = (text, hits) => esc(text).replace(new RegExp(`\\b(${hits.map((h) => h.replace(/[^a-z0-9]/g, "")).filter(Boolean).join("|")})\\w*`, "gi"), "<mark>$&</mark>");
+  $("rList").innerHTML = list.map((r) => `<button class="hit" data-go="article" data-arg="${r.a.intent}"><span class="d">${esc(DOM[r.a.domain].label)}</span><b>${esc(r.a.title)}</b><p>${r.hits.length ? hl(r.a.summary, r.hits) : esc(r.a.summary)}</p></button>`).join("") +
+    `<p class="more">Not what you meant? Try different words, or <button data-go="domain" data-arg="${top.a.domain}">browse ${esc(DOM[top.a.domain].label.toLowerCase())}</button>.</p>`;
+}
+function submit(e, input) {
+  e.preventDefault();
+  const q = input.value.trim();
+  if (!q) { input.focus(); toast("Type a question in your own words, or pick a topic below."); return; }
+  go("results", q);
+}
+$("bigForm").addEventListener("submit", (e) => submit(e, $("q")));
+$("miniForm").addEventListener("submit", (e) => submit(e, $("miniQ")));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); ($("v-home").hidden ? $("miniQ") : $("q")).focus(); }
+  if (e.key === "Escape") $("toolModal").classList.remove("open");
+});
+
+// ---------- small things ----------
+let tt;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 2600); }
+$("fab").addEventListener("click", () => toast("The assistant arrives in the next build."));
+document.querySelectorAll(".stuck .ghost").forEach((b) => b.addEventListener("click", () => toast(b.dataset.tip)));
+$("openLog").addEventListener("click", () => $("side").classList.add("open"));
+$("closeLog").addEventListener("click", () => $("side").classList.remove("open"));
+
+go("home");
+}
+</script>
+</body>
+</html>
