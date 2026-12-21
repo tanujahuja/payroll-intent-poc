@@ -1,0 +1,218 @@
+[
+ {
+  "article_id": "KB-101",
+  "intent": "pay_change_explain",
+  "domain": "pay",
+  "title": "Why this paycheck is different",
+  "tool": "Pay statement comparison",
+  "client_note": "Halden's medical premiums rise on the first paycheck of each January. Most January drops come from new benefit choices or premiums, not errors.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-102",
+  "intent": "pay_shift_missing",
+  "domain": "pay",
+  "title": "Shift pay or overtime missing",
+  "tool": "Pay discrepancy review",
+  "client_note": "Night differential is $4.00 an hour and evening differential $2.00 (sample rates). Payroll fixes missing differential on an off-cycle check within 5 business days.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-103",
+  "intent": "comp_breakdown",
+  "domain": "pay",
+  "title": "Understand my total pay",
+  "tool": "Total compensation statement",
+  "client_note": "The total compensation statement includes the hospital's share of medical premiums and the 401(k) match.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-104",
+  "intent": "w4_update",
+  "domain": "tax",
+  "title": "Update tax withholding",
+  "tool": "W-4 update with estimator",
+  "client_note": "W-4 changes take effect on the next payroll. Use the estimator before changing your filing status.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-105",
+  "intent": "tax_forms",
+  "domain": "tax",
+  "title": "Find or fill tax forms",
+  "tool": "Tax forms center",
+  "client_note": "W-2s are available in the tax forms center by January 31. Corrected W-2s are posted within 10 business days of a request.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-106",
+  "intent": "multistate_tax",
+  "domain": "tax",
+  "title": "Tax when working in another state",
+  "tool": "Work location and tax setup",
+  "client_note": "Staff who live in New Jersey and work in Philadelphia pay Philadelphia wage tax. Update your home address so the right state forms are on file.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-107",
+  "intent": "enrollment_choice",
+  "domain": "benefits",
+  "title": "Choose a plan at open enrollment",
+  "tool": "Plan comparison",
+  "client_note": "Open enrollment runs November 1 to 30. If you do nothing, your current medical plan rolls over, but an FSA does not.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-108",
+  "intent": "benefits_eligibility",
+  "domain": "benefits",
+  "title": "What I'm eligible for",
+  "tool": "Eligibility summary",
+  "client_note": "Full-time staff are eligible on the first of the month after hire. Part-time staff working 24 or more hours a week get medical and dental. Contractors get benefits through their agency.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-109",
+  "intent": "dependent_change",
+  "domain": "benefits",
+  "title": "Add or remove a dependent",
+  "tool": "Add a dependent",
+  "client_note": "Marriage, birth and adoption allow plan changes within 30 days of the event. Upload a marriage or birth certificate in the add-a-dependent flow.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-110",
+  "intent": "k401_roth_vs_trad",
+  "domain": "retirement",
+  "title": "Traditional vs. Roth 401(k)",
+  "tool": "Contribution explainer and calculator",
+  "client_note": "Halden matches 50% of the first 6% you contribute, for either Roth or traditional. The calculator shows the effect on each paycheck; it does not recommend an option.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-111",
+  "intent": "k401_change",
+  "domain": "retirement",
+  "title": "Change my contribution",
+  "tool": "Contribution change",
+  "client_note": "Contribution changes take effect on the next pay period. The 2027 limit is shown in the calculator.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-112",
+  "intent": "k401_match_vesting",
+  "domain": "retirement",
+  "title": "Employer match and vesting",
+  "tool": "Match and vesting summary",
+  "client_note": "The employer match vests 20% a year and is fully vested after 5 years of service.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-113",
+  "intent": "missed_punch",
+  "domain": "time",
+  "title": "Fix a missed clock-in or clock-out",
+  "tool": "Timesheet correction",
+  "client_note": "Timesheet corrections are due 2 days before payday. Your manager approves corrections in the same flow.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-114",
+  "intent": "overtime_rules",
+  "domain": "time",
+  "title": "How overtime is calculated",
+  "tool": "Overtime explainer",
+  "client_note": "Halden uses the 8-and-80 overtime rule for nursing staff (sample): overtime after 8 hours a day or 80 hours in two weeks.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-115",
+  "intent": "expense_claim",
+  "domain": "time",
+  "title": "Submit an expense",
+  "tool": "Expense claim",
+  "client_note": "Submit expenses within 60 days. Mileage between Halden sites is reimbursed at the published rate (sample).",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-116",
+  "intent": "pto_carryover",
+  "domain": "leave",
+  "title": "Time-off balance and year-end rules",
+  "tool": "Time-off balance and planner",
+  "client_note": "Up to 40 hours of PTO carry over past December 31. Hours above 40 are not paid out (sample policy).",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-117",
+  "intent": "unpaid_leave",
+  "domain": "leave",
+  "title": "Unpaid leave",
+  "tool": "Leave request (unpaid)",
+  "client_note": "Unpaid leave of up to 2 weeks needs manager approval. Medical and dental premiums continue during unpaid leave.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-118",
+  "intent": "shift_swap",
+  "domain": "leave",
+  "title": "Swap a shift or request time off",
+  "tool": "Schedule and swap request",
+  "client_note": "Shift swaps between staff with the same certification are approved by the charge nurse in the scheduling tool.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-119",
+  "intent": "life_marriage",
+  "domain": "life",
+  "title": "Got married",
+  "tool": "Marriage checklist",
+  "client_note": "After a marriage, review your W-4, add your spouse within 30 days if you want them covered, and update your name if it changed.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-120",
+  "intent": "life_child",
+  "domain": "life",
+  "title": "New child",
+  "tool": "New child checklist",
+  "client_note": "Add a new child within 30 days of birth or adoption. Coverage starts on the date of birth or placement.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-121",
+  "intent": "life_move",
+  "domain": "life",
+  "title": "Moving, possibly to another state",
+  "tool": "Address and tax location update",
+  "client_note": "Update your home address first. If you moved to another state, payroll updates your state tax setup from your new address.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-122",
+  "intent": "onboarding_tasks",
+  "domain": "onboarding",
+  "title": "Finish onboarding tasks",
+  "tool": "Onboarding checklist",
+  "client_note": "Form I-9 Section 1 is due on your first day. Other tasks are due within 14 days of your start date.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-123",
+  "intent": "direct_deposit_setup",
+  "domain": "onboarding",
+  "title": "Set up direct deposit",
+  "tool": "Direct deposit setup",
+  "client_note": "Without direct deposit, your first pay arrives as a paper check at your site's HR office. Set it up before the payroll cutoff to be paid on payday.",
+  "source": "Halden Health employee handbook (fictional)"
+ },
+ {
+  "article_id": "KB-124",
+  "intent": "bank_change",
+  "domain": "onboarding",
+  "title": "Change bank account",
+  "tool": "Bank change, with cutoff check",
+  "client_note": "Bank changes made after the payroll cutoff apply from the following paycheck. This paycheck goes to your previous account.",
+  "source": "Halden Health employee handbook (fictional)"
+ }
+]

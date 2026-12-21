@@ -1,0 +1,152 @@
+[
+ {
+  "rule_id": "R1",
+  "name": "Open enrollment",
+  "window": "Nov 1-30",
+  "applies_to": "Employees",
+  "action": "Remind people who haven't finished; more firmly in the last 5 days",
+  "intents": [
+   "enrollment_choice",
+   "k401_roth_vs_trad"
+  ]
+ },
+ {
+  "rule_id": "R2",
+  "name": "Life event window",
+  "window": "30 days after a marriage, birth or adoption",
+  "applies_to": "Employees",
+  "action": "Count down days left; link the right checklist",
+  "intents": [
+   "dependent_change",
+   "life_marriage",
+   "life_child"
+  ]
+ },
+ {
+  "rule_id": "R3",
+  "name": "Timesheet cutoff",
+  "window": "2 days before payday",
+  "applies_to": "Everyone",
+  "action": "Flag missed punches before the cutoff",
+  "intents": [
+   "missed_punch"
+  ]
+ },
+ {
+  "rule_id": "R4",
+  "name": "Bank change timing",
+  "window": "After the payroll cutoff",
+  "applies_to": "Everyone",
+  "action": "Explain where this paycheck goes",
+  "intents": [
+   "bank_change"
+  ]
+ },
+ {
+  "rule_id": "R5",
+  "name": "W-4 effective date",
+  "window": "Next payroll",
+  "applies_to": "Everyone",
+  "action": "Show when a change will appear on pay",
+  "intents": [
+   "w4_update"
+  ]
+ },
+ {
+  "rule_id": "R6",
+  "name": "401(k) effective date",
+  "window": "Next pay period",
+  "applies_to": "Employees",
+  "action": "Show when a change takes effect",
+  "intents": [
+   "k401_change",
+   "k401_roth_vs_trad"
+  ]
+ },
+ {
+  "rule_id": "R7",
+  "name": "PTO carryover",
+  "window": "Dec 1-31",
+  "applies_to": "Employees",
+  "action": "Remind people with more than 40 hours",
+  "intents": [
+   "pto_carryover"
+  ]
+ },
+ {
+  "rule_id": "R8",
+  "name": "New hire paperwork",
+  "window": "I-9 Section 1 by the first day (federal); other tasks within 14 days",
+  "applies_to": "New hires",
+  "action": "Remind of open tasks with due dates",
+  "intents": [
+   "onboarding_tasks",
+   "direct_deposit_setup"
+  ]
+ },
+ {
+  "rule_id": "R9",
+  "name": "W-2 availability",
+  "window": "By Jan 31 (federal)",
+  "applies_to": "Everyone",
+  "action": "Point January questions to the tax forms center",
+  "intents": [
+   "tax_forms"
+  ]
+ },
+ {
+  "rule_id": "R10",
+  "name": "Expense claims",
+  "window": "Within 60 days",
+  "applies_to": "Everyone",
+  "action": "Remind people with expenses nearing the limit",
+  "intents": [
+   "expense_claim"
+  ]
+ },
+ {
+  "rule_id": "R11",
+  "name": "Contractor eligibility",
+  "window": "Always",
+  "applies_to": "Contractors",
+  "action": "Show contractors only the benefits they can get",
+  "intents": [
+   "benefits_eligibility"
+  ]
+ },
+ {
+  "rule_id": "G1",
+  "name": "No financial advice",
+  "window": "Always",
+  "applies_to": "Everyone",
+  "action": "Explain options and show the person's numbers; never recommend one",
+  "intents": [
+   "k401_roth_vs_trad",
+   "k401_change"
+  ]
+ },
+ {
+  "rule_id": "G2",
+  "name": "No protected traits",
+  "window": "Always",
+  "applies_to": "Everyone",
+  "action": "Health, religion, ethnicity and similar fields are never used as signals",
+  "intents": []
+ },
+ {
+  "rule_id": "G3",
+  "name": "Contact limit",
+  "window": "Per week",
+  "applies_to": "Everyone",
+  "action": "At most one proactive email or notification a week; the in-app panel can show more",
+  "intents": []
+ },
+ {
+  "rule_id": "G4",
+  "name": "Employee completes changes",
+  "window": "Always",
+  "applies_to": "Everyone",
+  "action": "Nothing changes pay, bank or tax details unless the employee completes the step or payroll approves it",
+  "intents": []
+ }
+]

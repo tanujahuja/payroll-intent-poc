@@ -1,0 +1,261 @@
+phrasing_id,intent,domain,text,split
+pay_change_explain-03,pay_change_explain,pay,net pay went down,test
+pay_change_explain-12,pay_change_explain,pay,what changed on my pay statement,test
+pay_change_explain-08,pay_change_explain,pay,smaller check this period,test
+pay_change_explain-06,pay_change_explain,pay,compare my last two paychecks,test
+pay_change_explain-07,pay_change_explain,pay,pay stub different from last month,train
+pay_change_explain-00,pay_change_explain,pay,why is my paycheck smaller,train
+pay_change_explain-04,pay_change_explain,pay,why did my pay change,train
+pay_change_explain-01,pay_change_explain,pay,why is my check lower this time,train
+pay_change_explain-13,pay_change_explain,pay,pay decreased for no reason,train
+pay_change_explain-10,pay_change_explain,pay,deductions went up on my paycheck,train
+pay_change_explain-02,pay_change_explain,pay,paycheck less than usual,train
+pay_change_explain-05,pay_change_explain,pay,my take home pay dropped,train
+pay_change_explain-09,pay_change_explain,pay,why is my net pay lower in january,train
+pay_change_explain-11,pay_change_explain,pay,check is short this week,train
+pay_shift_missing-08,pay_shift_missing,pay,evening differential missing,test
+pay_shift_missing-04,pay_shift_missing,pay,didn't get paid for my night shifts,test
+pay_shift_missing-09,pay_shift_missing,pay,underpaid for night shifts,test
+pay_shift_missing-03,pay_shift_missing,pay,overtime missing from paycheck,train
+pay_shift_missing-07,pay_shift_missing,pay,not paid for overtime hours,train
+pay_shift_missing-11,pay_shift_missing,pay,overtime not paid correctly,train
+pay_shift_missing-06,pay_shift_missing,pay,night diff missing,train
+pay_shift_missing-01,pay_shift_missing,pay,missing night shift pay,train
+pay_shift_missing-10,pay_shift_missing,pay,shift premium not showing,train
+pay_shift_missing-00,pay_shift_missing,pay,night differential not on my check,train
+pay_shift_missing-02,pay_shift_missing,pay,shift differential not paid,train
+pay_shift_missing-05,pay_shift_missing,pay,where is my shift diff,train
+comp_breakdown-00,comp_breakdown,pay,what is included in my compensation,test
+comp_breakdown-08,comp_breakdown,pay,employer contributions explained,test
+comp_breakdown-09,comp_breakdown,pay,total rewards statement,train
+comp_breakdown-04,comp_breakdown,pay,what does my employer pay for me,train
+comp_breakdown-05,comp_breakdown,pay,full value of my compensation,train
+comp_breakdown-01,comp_breakdown,pay,total compensation breakdown,train
+comp_breakdown-03,comp_breakdown,pay,explain my pay breakdown,train
+comp_breakdown-06,comp_breakdown,pay,break down my salary and benefits,train
+comp_breakdown-02,comp_breakdown,pay,how much is my benefits worth,train
+comp_breakdown-07,comp_breakdown,pay,how is my hourly rate calculated,train
+w4_update-10,w4_update,tax,update w4 form,test
+w4_update-02,w4_update,tax,change federal withholding,test
+w4_update-07,w4_update,tax,fill out new w4,test
+w4_update-08,w4_update,tax,withhold more tax,train
+w4_update-03,w4_update,tax,w-4 after getting married,train
+w4_update-09,w4_update,tax,withholding allowances,train
+w4_update-00,w4_update,tax,how do i change my w4,train
+w4_update-01,w4_update,tax,update tax withholding,train
+w4_update-06,w4_update,tax,change my tax filing status,train
+w4_update-04,w4_update,tax,too much tax taken out,train
+w4_update-05,w4_update,tax,adjust my withholding,train
+w4_update-11,w4_update,tax,owe taxes every year how to fix,train
+tax_forms-08,tax_forms,tax,print my tax form,test
+tax_forms-09,tax_forms,tax,tax documents,test
+tax_forms-11,tax_forms,tax,state tax form,test
+tax_forms-10,tax_forms,tax,new hire tax forms,train
+tax_forms-03,tax_forms,tax,tax forms for this year,train
+tax_forms-05,tax_forms,tax,get last year's w2,train
+tax_forms-01,tax_forms,tax,download w-2,train
+tax_forms-07,tax_forms,tax,corrected w2,train
+tax_forms-00,tax_forms,tax,where is my w2,train
+tax_forms-02,tax_forms,tax,when will i get my w2,train
+tax_forms-06,tax_forms,tax,w2 not received,train
+tax_forms-04,tax_forms,tax,which tax forms do i need to fill,train
+multistate_tax-11,multistate_tax,tax,wrong state on my paycheck,test
+multistate_tax-07,multistate_tax,tax,local wage tax philadelphia,test
+multistate_tax-05,multistate_tax,tax,reciprocal state tax agreement,test
+multistate_tax-03,multistate_tax,tax,work in pennsylvania live in new jersey,train
+multistate_tax-10,multistate_tax,tax,work location tax,train
+multistate_tax-00,multistate_tax,tax,i live in nj and work in pa,train
+multistate_tax-04,multistate_tax,tax,why am i paying pa tax,train
+multistate_tax-09,multistate_tax,tax,do i pay tax in both states,train
+multistate_tax-01,multistate_tax,tax,taxed in two states,train
+multistate_tax-06,multistate_tax,tax,moved states which tax,train
+multistate_tax-08,multistate_tax,tax,nonresident state tax,train
+multistate_tax-02,multistate_tax,tax,state tax wrong state,train
+enrollment_choice-01,enrollment_choice,benefits,compare medical plans,test
+enrollment_choice-11,enrollment_choice,benefits,hsa or fsa,test
+enrollment_choice-03,enrollment_choice,benefits,ppo vs hdhp,test
+enrollment_choice-08,enrollment_choice,benefits,is my plan changing next year,train
+enrollment_choice-10,enrollment_choice,benefits,dental plan options,train
+enrollment_choice-07,enrollment_choice,benefits,choose my benefits for next year,train
+enrollment_choice-09,enrollment_choice,benefits,open enrollment help,train
+enrollment_choice-00,enrollment_choice,benefits,which health plan should i pick,train
+enrollment_choice-06,enrollment_choice,benefits,how much will each plan cost me,train
+enrollment_choice-05,enrollment_choice,benefits,difference between health plans,train
+enrollment_choice-02,enrollment_choice,benefits,open enrollment options,train
+enrollment_choice-04,enrollment_choice,benefits,benefits enrollment deadline,train
+benefits_eligibility-03,benefits_eligibility,benefits,am i eligible for health insurance,test
+benefits_eligibility-04,benefits_eligibility,benefits,benefits for contractors,test
+benefits_eligibility-08,benefits_eligibility,benefits,benefits waiting period,test
+benefits_eligibility-05,benefits_eligibility,benefits,new hire benefits start date,train
+benefits_eligibility-09,benefits_eligibility,benefits,part time benefits,train
+benefits_eligibility-00,benefits_eligibility,benefits,what benefits am i eligible for,train
+benefits_eligibility-07,benefits_eligibility,benefits,eligibility for vision,train
+benefits_eligibility-06,benefits_eligibility,benefits,do i qualify for benefits,train
+benefits_eligibility-10,benefits_eligibility,benefits,what does my job get,train
+benefits_eligibility-01,benefits_eligibility,benefits,do part time nurses get dental,train
+benefits_eligibility-02,benefits_eligibility,benefits,when do my benefits start,train
+benefits_eligibility-11,benefits_eligibility,benefits,per diem benefits,train
+dependent_change-06,dependent_change,benefits,how to add a dependent,test
+dependent_change-04,dependent_change,benefits,add newborn to insurance,test
+dependent_change-02,dependent_change,benefits,add dependent mid year,test
+dependent_change-11,dependent_change,benefits,qualifying life event add spouse,train
+dependent_change-08,dependent_change,benefits,add child to dental,train
+dependent_change-01,dependent_change,benefits,add spouse to health plan,train
+dependent_change-03,dependent_change,benefits,add my husband to benefits,train
+dependent_change-09,dependent_change,benefits,change coverage to family,train
+dependent_change-00,dependent_change,benefits,add my wife to insurance,train
+dependent_change-05,dependent_change,benefits,remove dependent,train
+dependent_change-07,dependent_change,benefits,put my spouse on my plan,train
+dependent_change-10,dependent_change,benefits,add dependent after marriage,train
+k401_roth_vs_trad-06,k401_roth_vs_trad,retirement,what is a roth 401k,test
+k401_roth_vs_trad-07,k401_roth_vs_trad,retirement,roth 401k explained,test
+k401_roth_vs_trad-05,k401_roth_vs_trad,retirement,roth vs traditional taxes,train
+k401_roth_vs_trad-08,k401_roth_vs_trad,retirement,traditional 401k tax benefit,train
+k401_roth_vs_trad-00,k401_roth_vs_trad,retirement,roth or traditional 401k,train
+k401_roth_vs_trad-02,k401_roth_vs_trad,retirement,should i choose roth,train
+k401_roth_vs_trad-04,k401_roth_vs_trad,retirement,pre tax or after tax retirement,train
+k401_roth_vs_trad-03,k401_roth_vs_trad,retirement,roth 401k vs pre tax,train
+k401_roth_vs_trad-01,k401_roth_vs_trad,retirement,difference between roth and traditional,train
+k401_roth_vs_trad-09,k401_roth_vs_trad,retirement,which 401k option,train
+k401_change-06,k401_change,retirement,change 401k amount,test
+k401_change-07,k401_change,retirement,max out 401k,test
+k401_change-01,k401_change,retirement,change my 401k contribution,train
+k401_change-05,k401_change,retirement,lower my 401k percentage,train
+k401_change-04,k401_change,retirement,raise retirement contribution,train
+k401_change-00,k401_change,retirement,increase 401k to 8%,train
+k401_change-08,k401_change,retirement,start contributing to 401k,train
+k401_change-02,k401_change,retirement,stop 401k contributions,train
+k401_change-09,k401_change,retirement,401k contribution limit,train
+k401_change-03,k401_change,retirement,how much should i contribute,train
+k401_match_vesting-06,k401_match_vesting,retirement,employer contribution 401k,test
+k401_match_vesting-02,k401_match_vesting,retirement,401k match percentage,test
+k401_match_vesting-08,k401_match_vesting,retirement,fully vested,train
+k401_match_vesting-05,k401_match_vesting,retirement,how much does the hospital match,train
+k401_match_vesting-09,k401_match_vesting,retirement,vested balance,train
+k401_match_vesting-01,k401_match_vesting,retirement,what is the employer match,train
+k401_match_vesting-00,k401_match_vesting,retirement,when am i vested,train
+k401_match_vesting-03,k401_match_vesting,retirement,vesting schedule,train
+k401_match_vesting-04,k401_match_vesting,retirement,do i keep the match if i leave,train
+k401_match_vesting-07,k401_match_vesting,retirement,match not showing,train
+missed_punch-02,missed_punch,time,forgot to clock in,test
+missed_punch-06,missed_punch,time,didn't clock out after shift,test
+missed_punch-03,missed_punch,time,fix my timesheet,test
+missed_punch-10,missed_punch,time,timecard missing a day,train
+missed_punch-07,missed_punch,time,edit time punch,train
+missed_punch-05,missed_punch,time,missing hours on timecard,train
+missed_punch-11,missed_punch,time,how to correct my time,train
+missed_punch-04,missed_punch,time,timesheet correction,train
+missed_punch-00,missed_punch,time,forgot to clock out,train
+missed_punch-09,missed_punch,time,clock in error,train
+missed_punch-08,missed_punch,time,my hours are wrong,train
+missed_punch-01,missed_punch,time,missed punch,train
+overtime_rules-02,overtime_rules,time,when does overtime start,test
+overtime_rules-03,overtime_rules,time,8 and 80 overtime,test
+overtime_rules-04,overtime_rules,time,overtime rate,train
+overtime_rules-09,overtime_rules,time,overtime for nurses,train
+overtime_rules-05,overtime_rules,time,is overtime after 40 hours,train
+overtime_rules-00,overtime_rules,time,how is overtime paid on 12 hour shifts,train
+overtime_rules-01,overtime_rules,time,overtime rules,train
+overtime_rules-07,overtime_rules,time,holiday pay overtime,train
+overtime_rules-08,overtime_rules,time,how is overtime calculated,train
+overtime_rules-06,overtime_rules,time,double time rules,train
+expense_claim-08,expense_claim,time,submit receipts,test
+expense_claim-03,expense_claim,time,expense report,test
+expense_claim-05,expense_claim,time,parking reimbursement,train
+expense_claim-04,expense_claim,time,travel between hospitals reimbursement,train
+expense_claim-06,expense_claim,time,expense deadline,train
+expense_claim-00,expense_claim,time,mileage reimbursement,train
+expense_claim-09,expense_claim,time,contractor expenses,train
+expense_claim-01,expense_claim,time,submit an expense,train
+expense_claim-02,expense_claim,time,how to get reimbursed,train
+expense_claim-07,expense_claim,time,reimburse my training course,train
+pto_carryover-03,pto_carryover,leave,pto balance,test
+pto_carryover-02,pto_carryover,leave,how much pto do i have,test
+pto_carryover-06,pto_carryover,leave,pto at year end,train
+pto_carryover-09,pto_carryover,leave,vacation hours expire,train
+pto_carryover-07,pto_carryover,leave,check my time off balance,train
+pto_carryover-00,pto_carryover,leave,do my pto hours carry over,train
+pto_carryover-04,pto_carryover,leave,will i lose my vacation hours,train
+pto_carryover-05,pto_carryover,leave,carryover limit,train
+pto_carryover-01,pto_carryover,leave,use it or lose it pto,train
+pto_carryover-08,pto_carryover,leave,pto payout,train
+unpaid_leave-01,unpaid_leave,leave,unpaid leave,test
+unpaid_leave-05,unpaid_leave,leave,lwop,test
+unpaid_leave-00,unpaid_leave,leave,leave without pay,train
+unpaid_leave-08,unpaid_leave,leave,how does unpaid leave affect benefits,train
+unpaid_leave-09,unpaid_leave,leave,request unpaid days,train
+unpaid_leave-07,unpaid_leave,leave,leave of absence unpaid,train
+unpaid_leave-03,unpaid_leave,leave,unpaid personal leave,train
+unpaid_leave-02,unpaid_leave,leave,take time off without pay,train
+unpaid_leave-04,unpaid_leave,leave,out of pto can i still take off,train
+unpaid_leave-06,unpaid_leave,leave,unpaid time off request,train
+shift_swap-01,shift_swap,leave,trade shifts with coworker,test
+shift_swap-09,shift_swap,leave,schedule change request,test
+shift_swap-05,shift_swap,leave,pick up an extra shift,train
+shift_swap-08,shift_swap,leave,who can cover my shift,train
+shift_swap-06,shift_swap,leave,request time off,train
+shift_swap-07,shift_swap,leave,holiday schedule,train
+shift_swap-03,shift_swap,leave,shift swap,train
+shift_swap-00,shift_swap,leave,swap my saturday shift,train
+shift_swap-02,shift_swap,leave,request a day off,train
+shift_swap-04,shift_swap,leave,change my schedule,train
+life_marriage-00,life_marriage,life,just got married what do i update,test
+life_marriage-07,life_marriage,life,newlywed what to update,test
+life_marriage-01,life_marriage,life,got married what changes,train
+life_marriage-09,life_marriage,life,after wedding paperwork,train
+life_marriage-03,life_marriage,life,update marital status,train
+life_marriage-05,life_marriage,life,marriage life event,train
+life_marriage-02,life_marriage,life,name change after marriage,train
+life_marriage-06,life_marriage,life,changed my last name,train
+life_marriage-04,life_marriage,life,married now benefits,train
+life_marriage-08,life_marriage,life,married update w4 and benefits,train
+life_child-00,life_child,life,adding a newborn,test
+life_child-01,life_child,life,had a baby what do i need to do,test
+life_child-06,life_child,life,new child checklist,train
+life_child-02,life_child,life,new baby benefits,train
+life_child-09,life_child,life,adopted a child,train
+life_child-04,life_child,life,birth of child life event,train
+life_child-03,life_child,life,adoption benefits,train
+life_child-05,life_child,life,add baby to insurance deadline,train
+life_child-07,life_child,life,parental leave and benefits,train
+life_child-08,life_child,life,baby born update dependents,train
+life_move-08,life_move,life,address change form,test
+life_move-03,life_move,life,update home address,test
+life_move-04,life_move,life,moved what do i update,train
+life_move-09,life_move,life,moving across the river to nj,train
+life_move-00,life_move,life,i'm moving to new jersey,train
+life_move-01,life_move,life,change my address,train
+life_move-07,life_move,life,moving out of state taxes,train
+life_move-05,life_move,life,relocating,train
+life_move-06,life_move,life,new address on paycheck,train
+life_move-02,life_move,life,moving to another state,train
+onboarding_tasks-02,onboarding_tasks,onboarding,i9 form,test
+onboarding_tasks-05,onboarding_tasks,onboarding,upload my documents,test
+onboarding_tasks-06,onboarding_tasks,onboarding,onboarding tasks overdue,train
+onboarding_tasks-03,onboarding_tasks,onboarding,new hire paperwork,train
+onboarding_tasks-08,onboarding_tasks,onboarding,complete new hire forms,train
+onboarding_tasks-09,onboarding_tasks,onboarding,i-9 documents,train
+onboarding_tasks-01,onboarding_tasks,onboarding,onboarding checklist,train
+onboarding_tasks-00,onboarding_tasks,onboarding,what do i still need to do,train
+onboarding_tasks-04,onboarding_tasks,onboarding,finish onboarding,train
+onboarding_tasks-07,onboarding_tasks,onboarding,first week to do list,train
+direct_deposit_setup-04,direct_deposit_setup,onboarding,direct deposit form,test
+direct_deposit_setup-08,direct_deposit_setup,onboarding,pay card or direct deposit,test
+direct_deposit_setup-06,direct_deposit_setup,onboarding,where do i enter my bank info,train
+direct_deposit_setup-02,direct_deposit_setup,onboarding,add bank account for pay,train
+direct_deposit_setup-05,direct_deposit_setup,onboarding,first paycheck direct deposit,train
+direct_deposit_setup-03,direct_deposit_setup,onboarding,will i get a paper check,train
+direct_deposit_setup-01,direct_deposit_setup,onboarding,set up direct deposit,train
+direct_deposit_setup-09,direct_deposit_setup,onboarding,direct deposit not set up,train
+direct_deposit_setup-00,direct_deposit_setup,onboarding,how do i get paid by direct deposit,train
+direct_deposit_setup-07,direct_deposit_setup,onboarding,get paid electronically,train
+bank_change-07,bank_change,onboarding,split direct deposit,test
+bank_change-04,bank_change,onboarding,change where my pay goes,test
+bank_change-01,bank_change,onboarding,change direct deposit account,train
+bank_change-06,bank_change,onboarding,deposit to a different account,train
+bank_change-05,bank_change,onboarding,closed my bank account,train
+bank_change-00,bank_change,onboarding,new bank account,train
+bank_change-09,bank_change,onboarding,when will my new bank account take effect,train
+bank_change-08,bank_change,onboarding,change routing number,train
+bank_change-03,bank_change,onboarding,update bank details,train
+bank_change-02,bank_change,onboarding,switch banks for paycheck,train
