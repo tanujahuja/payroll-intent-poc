@@ -227,9 +227,43 @@ p{margin:0}
 @media(max-width:980px){.fab{right:20px}}
 .modal{position:fixed;inset:0;background:rgba(14,26,38,.45);display:none;place-items:center;z-index:50;padding:16px}
 .modal.open{display:grid}
+@media(min-width:981px){.modal{right:min(38vw,520px)}}
 .dlg{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:24px}
 .dlg h2{font-size:20px;font-weight:600;margin-bottom:8px}
 .dlg p{color:var(--ink2);margin-bottom:18px}
+.dlg.tool{max-width:600px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;padding:0}
+.thead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 20px 10px}
+.thead h2{margin:0}
+#tmBody{padding:0 20px;overflow-y:auto}
+.tfoot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line);margin-top:14px}
+.tfoot .cta:disabled{opacity:.45;cursor:not-allowed}
+.tlede{color:var(--ink2);margin-bottom:12px;font-size:15px}
+.cmp{width:100%;border-collapse:collapse;font-size:14.5px}
+.cmp th,.cmp td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp th{font-size:13px;color:var(--ink2);font-weight:600}
+.cmp tr.chg td{background:#fff8e6}
+.cmp tr.tot td{font-weight:700;border-bottom:0}
+.cmp .neg{color:#b4441f}.cmp .pos{color:var(--ok)}
+.alert{border-radius:12px;background:#fff1ec;border:1px solid #f6c6b5;padding:12px 14px;margin:12px 0;font-size:14.5px}
+.alert b{display:block;margin-bottom:2px}
+.okbox{border-radius:12px;background:#eef8f2;border:1px solid #bfe3cd;padding:12px 14px;margin:12px 0;font-size:14.5px}
+.fld{display:block;margin:12px 0}
+.fld span{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+.fld input,.fld select{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:#fff}
+.fld input:disabled{background:var(--soft);color:var(--ink2)}
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:10px 0}
+.choice label{border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;display:block}
+.choice label:has(input:checked){border-color:var(--brand);box-shadow:0 0 0 3px var(--brand2)}
+.choice input{margin-right:6px;accent-color:var(--brand)}
+.choice b{font-size:15px}
+.choice small{display:block;color:var(--ink2);font-size:13.5px;margin-top:4px;line-height:1.45}
+.slider{width:100%;accent-color:var(--brand);height:28px}
+.big2{font-size:24px;font-weight:700}
+.note{font-size:13px;color:var(--ink2);margin-top:10px}
+.stepper{display:flex;gap:6px;margin-bottom:12px}
+.stepper i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.stepper i.on{background:var(--brand)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%)}
 @media(min-width:981px){.toast{left:31%}}
@@ -237,7 +271,7 @@ p{margin:0}
 <button class="fab tip-up" id="fab" data-tip="Ask a question in your own words" aria-label="Ask the assistant">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Ask
 </button>
-<div class="modal" id="toolModal" role="dialog" aria-modal="true" aria-labelledby="tmTitle"><div class="dlg"><h2 id="tmTitle"></h2><p id="tmBody">In the full demo this opens the tool right here, already filled in with your details. It arrives in the next build.</p><button class="cta" id="tmClose">Got it</button></div></div>
+<div class="modal" id="toolModal" role="dialog" aria-modal="true" aria-labelledby="tmTitle"><div class="dlg tool"><div class="thead"><h2 id="tmTitle"></h2><button class="ib" id="tmX" aria-label="Close without finishing">✕</button></div><div id="tmBody"></div><div class="tfoot"><button class="ghost" id="tmClose">Not now</button><button class="cta" id="tmDone"></button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <style>
 .rec{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 12px 10px;margin-top:10px;position:relative;animation:pop .35s both}
@@ -470,7 +504,7 @@ function newSession(pid, date) {
         textSum: {}, dismissed: [], seen: [], sig: "", chat: [], tickets: [] };
   const p = person(), r = records();
   const notable = facts(r).filter((f) => f.hot).length;
-  log("rec", "Records", `Signed in as ${p.name}. Loaded records from HR, payroll, time and benefits for ${fmtD(date)}.`,
+  log("rec", "Records", `Signed in as ${p.name.replace(/\.$/, "")}. Loaded records from HR, payroll, time and benefits for ${fmtD(date)}.`,
     [["Records on file", `${notable} worth watching (see What it knows)`], ["Source", "Systems of record, not this session"], ["Layer", "Context"]]);
   think("sign-in");
   save();
@@ -628,9 +662,10 @@ function copy(k, r) {
 }
 function cardsFor(pr, r) {
   const out = [], bar = Engine.threshold();
-  for (const x of rules(r)) if (!S.dismissed.includes(x.k) && !out.find((c) => c.k === x.k)) out.push({ k: x.k, src: "rule", rule: x.rule, urgent: x.urgent });
+  const off = [...S.dismissed, ...(S.resolved || [])];
+  for (const x of rules(r)) if (!off.includes(x.k) && !out.find((c) => c.k === x.k)) out.push({ k: x.k, src: "rule", rule: x.rule, urgent: x.urgent });
   const top = pr.needs[0];
-  if (top.p >= bar && !S.dismissed.includes(top.id)) {
+  if (top.p >= bar && !off.includes(top.id)) {
     const ex = out.find((c) => c.k === top.id);
     if (ex) { ex.model = top.p; } else out.unshift({ k: top.id, src: "model", model: top.p });
   }
@@ -684,7 +719,7 @@ function think(trigger) {
     const fired = rules(r);
     const text = trigger === "sign-in"
       ? (fired.length ? `From records alone: ${fired.length} deadline${fired.length > 1 ? "s" : ""} to surface.${top.p >= 0.05 ? ` Most likely need so far: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}).` : ""}` : top.p < 0.05 ? `From records alone, there's no sign of a need (${pct(pr.pNone)} chance of none).` : `From records alone, nothing is certain yet. Most likely need: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}), ${shown ? "above" : "below"} the 50% bar.`)
-      : top.p < 0.05 ? `No sign of a need right now (${pct(pr.pNone)} chance of none), so the panel stays quiet.` : `Most likely need: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}). ${shown ? (S.dismissed.includes(top.id) ? "Above the bar, but dismissed earlier, so it stays hidden." : "Above the 50% bar, so it's suggested in For you.") : "Below the 50% bar, so the panel stays quiet."}`;
+      : top.p < 0.05 ? `No sign of a need right now (${pct(pr.pNone)} chance of none), so the panel stays quiet.` : `Most likely need: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}). ${shown ? ((S.resolved || []).includes(top.id) ? "Above the bar, but already resolved this session, so nothing new is shown." : S.dismissed.includes(top.id) ? "Above the bar, but dismissed earlier, so it stays hidden." : "Above the 50% bar, so it's suggested in For you.") : "Below the 50% bar, so the panel stays quiet."}`;
     log("pred", "Prediction", text, [
       ["Top needs", pr.needs.slice(0, 3).map((n) => `${ARTS[n.id].title} ${pct(n.p)}`).join(" · ")],
       ["No need at all", pct(pr.pNone)],
@@ -804,16 +839,176 @@ $("fb").addEventListener("click", (e) => {
   if (!yes) setTimeout(() => openChat(`I read “${ARTS[current].title}” but it didn't answer my question.`, current), 400);
 });
 
-// ---------- tools (placeholder): opening one is a workflow start; closing it is an abandon ----------
+// ---------- tools: real next steps, filled with this person's records ----------
+const money = (x) => "$" + Number(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const statements = () => person().pay[S.date] || [];
+let TOOL = null;   // { k, step, data }
+const T = {
+  pay_change_explain: {
+    cta: "That explains it",
+    render() {
+      const ps = statements(), [a, b] = ps.length > 1 ? ps : [null, ps[0]];
+      const rows = [["Hours worked", (p) => p.regular_hours + p.overtime_hours, "h"], ["Overtime hours", (p) => p.overtime_hours, "h"],
+        ["Night or evening hours with differential", (p) => p.differential_hours_paid, "h"], ["Gross pay", (p) => p.gross_pay],
+        ["Medical premium", (p) => -p.medical_premium], ["401(k)", (p) => -(p.k401_pretax + p.k401_roth)], ["Federal tax and FICA", (p) => -p.federal_tax_and_fica],
+        ["State tax", (p) => -p.state_tax], ["Local tax", (p) => -p.local_tax]];
+      const fmt = (v, u) => u ? `${v}` : (v < 0 ? "−" + money(-v) : money(v));
+      const body = rows.filter(([, f]) => (a && f(a)) || f(b)).map(([l, f, u]) => { const d = a ? f(b) - f(a) : 0; return `<tr class="${Math.abs(d) > 0.005 ? "chg" : ""}"><td>${l}</td>${a ? `<td>${fmt(f(a), u)}</td>` : ""}<td>${fmt(f(b), u)}</td>${a ? `<td class="${d < 0 ? "neg" : d > 0 ? "pos" : ""}">${Math.abs(d) > 0.005 ? (d > 0 ? "+" : "−") + (u ? Math.abs(d) : money(Math.abs(d))) : ""}</td>` : ""}</tr>`; }).join("");
+      const dn = a ? b.net_pay - a.net_pay : 0;
+      const miss = b.differential_hours_unpaid;
+      return `<p class="tlede">${a ? `Your ${fmtD(b.pay_date, { month: "short", day: "numeric" })} paycheck next to ${fmtD(a.pay_date, { month: "short", day: "numeric" })}. Changed lines are highlighted.` : "This is your first paycheck, so there's nothing to compare yet."}</p>
+        <div class="scroll"><table class="cmp"><thead><tr><th></th>${a ? `<th>${fmtD(a.pay_date, { month: "short", day: "numeric" })}</th>` : ""}<th>${fmtD(b.pay_date, { month: "short", day: "numeric" })}</th>${a ? "<th>Change</th>" : ""}</tr></thead>
+        <tbody>${body}<tr class="tot"><td>Net pay</td>${a ? `<td>${money(a.net_pay)}</td>` : ""}<td>${money(b.net_pay)}</td>${a ? `<td class="${dn < 0 ? "neg" : "pos"}">${dn < 0 ? "−" : "+"}${money(Math.abs(dn))}</td>` : ""}</tr></tbody></table></div>
+        ${miss ? `<div class="alert"><b>${miss} night hours have no differential</b>That's about ${money(miss * 4)} missing at $4.00 an hour. <button class="ghost" style="margin-top:8px" id="toReview">Send it for review</button></div>` : a && b.overtime_hours < a.overtime_hours ? `<div class="okbox">Most of the change is fewer overtime hours (${a.overtime_hours} to ${b.overtime_hours}).</div>` : ""}`;
+    },
+    after() { const x = $("toReview"); if (x) x.addEventListener("click", () => { log("act", "Action", "From the comparison, went straight to the pay review.", [["Workflow called", "Pay discrepancy review"], ["Layer", "Activation"]]); swapTool("pay_shift_missing"); }); },
+    done: () => [["Outcome", "understood the change without contacting support"]],
+  },
+  pay_shift_missing: {
+    cta: "Send for payroll review",
+    render() {
+      const b = statements().slice(-1)[0], worked = b.regular_hours + b.overtime_hours, miss = b.differential_hours_unpaid;
+      return `<p class="tlede">Your ${fmtD(b.pay_date, { month: "long", day: "numeric" })} paycheck against your timesheet.</p>
+        <table class="cmp"><tbody><tr><td>Night hours worked</td><td>${person().shift === "Night" ? worked : 0}</td></tr><tr><td>Paid with the night differential</td><td>${b.differential_hours_paid}</td></tr>
+        <tr class="${miss ? "chg" : ""}"><td>Missing the differential</td><td>${miss}</td></tr><tr class="tot"><td>Amount owed at $4.00 an hour</td><td>${money(miss * 4)}</td></tr></tbody></table>
+        ${miss ? `<p class="note">Payroll checks the pay code and pays any missing amount on an off-cycle check within 5 business days. You don't need to do anything else.</p>` : `<div class="okbox">Everything matches on this paycheck.</div>`}
+        <label class="fld"><span>Anything payroll should know? (optional)</span><input id="t_note" placeholder="For example, which shifts"></label>`;
+    },
+    done: () => [["Outcome", "payroll review task created; a person approves any change (guardrail G4)"], ["Promise", "off-cycle payment within 5 business days (Halden policy)"]],
+  },
+  dependent_change: {
+    steps: 3,
+    cta: (st) => st < 2 ? "Next" : "Send to HR",
+    render(st) {
+      const r = records(), ev = new Date(parseD(S.date) - (r.life_event_days_ago || 0) * 864e5);
+      const evs = `${ev.getFullYear()}-${String(ev.getMonth() + 1).padStart(2, "0")}-${String(ev.getDate()).padStart(2, "0")}`;
+      const left = Math.max(0, 30 - (r.life_event_days_ago || 0));
+      if (st === 0) return `<p class="tlede">${r.life_event_marriage ? `You have <b>${left} days left</b> in your 30-day window.` : "Add someone after a marriage, birth or adoption."}</p>
+        <label class="fld"><span>Who are you adding?</span><select id="t_rel"><option>Spouse</option><option>Child</option><option>Domestic partner</option></select></label>
+        <label class="fld"><span>Their first name</span><input id="t_name" placeholder="First name" autocomplete="off"></label>
+        <label class="fld"><span>Date of the life event</span><input id="t_date" type="date" value="${r.life_event_days_ago ? evs : ""}"></label>`;
+      if (st === 1) return `<p class="tlede">Upload a marriage or birth certificate. A photo from your phone works.</p><label class="drop" for="t_file">Add a photo or PDF<input id="t_file" type="file" hidden></label><p class="note" id="t_fn"></p>`;
+      return `<p class="tlede">Choose their coverage.</p><div class="choice">
+        <label><input type="radio" name="t_cov" value="medical" checked><b>Medical and dental</b><small>Adds about ${money(88)} a paycheck (sample rate)</small></label>
+        <label><input type="radio" name="t_cov" value="dental"><b>Dental only</b><small>Adds about ${money(14)} a paycheck (sample rate)</small></label></div>
+        <p class="note">Coverage starts from the date of the life event once HR confirms, usually within 2 business days.</p>`;
+    },
+    after(st) { const f = $("t_file"); if (f) f.addEventListener("change", () => ($("t_fn").textContent = f.files[0] ? `Attached: ${f.files[0].name}` : "")); },
+    done: () => [["Outcome", "dependent added; HR confirms within 2 business days"], ["Rule", "R2 Life event window met"]],
+  },
+  k401_roth_vs_trad: {
+    cta: "Save my choice",
+    render() {
+      const g = (statements().slice(-1)[0] || { gross_pay: 2000 }).gross_pay;
+      return `<p class="tlede">See what each choice does to every paycheck. Halden matches 50% of the first 6% either way. This doesn't recommend an option.</p>
+        <label class="fld"><span>Contribution: <b id="t_pv">6</b>% of pay</span><input class="slider" id="t_pct" type="range" min="1" max="15" value="6"></label>
+        <label class="fld"><span>Your estimated tax rate (federal and state)</span><input id="t_rate" type="number" min="0" max="50" value="15"></label>
+        <div class="choice" id="t_out"></div><p class="note">Based on your latest gross pay of ${money(g)}. Traditional lowers taxable pay now; Roth is taxed now and can be tax-free later.</p>`;
+    },
+    after() {
+      const g = (statements().slice(-1)[0] || { gross_pay: 2000 }).gross_pay;
+      const upd = () => {
+        const p = +$("t_pct").value, rate = Math.min(50, Math.max(0, +$("t_rate").value || 0)) / 100, c = g * p / 100, m = g * Math.min(p, 6) / 100 * 0.5;
+        $("t_pv").textContent = p;
+        const sel = document.querySelector("input[name=t_type]:checked")?.value || "";
+        $("t_out").innerHTML = `<label><input type="radio" name="t_type" value="Traditional" ${sel === "Traditional" ? "checked" : ""}><b>Traditional</b><small>Saves ${money(c)} · take-home down ${money(c * (1 - rate))} · Halden adds ${money(m)}</small></label>
+          <label><input type="radio" name="t_type" value="Roth" ${sel === "Roth" ? "checked" : ""}><b>Roth</b><small>Saves ${money(c)} · take-home down ${money(c)} · Halden adds ${money(m)}</small></label>`;
+        $("tmDone").disabled = !document.querySelector("input[name=t_type]:checked");
+      };
+      $("t_pct").addEventListener("input", upd); $("t_rate").addEventListener("input", upd);
+      $("t_out").addEventListener("change", () => ($("tmDone").disabled = false));
+      upd();
+    },
+    done: () => [["Outcome", `chose ${document.querySelector("input[name=t_type]:checked")?.value} at ${$("t_pct").value}%`], ["Guardrail", "G1: showed the person's own numbers, recommended nothing"], ["Rule", "R6: takes effect next pay period"]],
+  },
+  missed_punch: {
+    cta: "Send to my manager",
+    render() {
+      const d = new Date(parseD(S.date) - 5 * 864e5), day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+      const night = person().shift === "Night";
+      return `<p class="tlede">One shift is missing a clock-out.</p><table class="cmp"><tbody><tr class="chg"><td>${day}</td><td>In ${night ? "6:52 PM" : "6:58 AM"}</td><td>Out <b>missing</b></td></tr></tbody></table>
+        <label class="fld"><span>When did you clock out?</span><input id="t_time" type="time" value="${night ? "07:15" : "15:20"}"></label>
+        <label class="fld"><span>Reason</span><select><option>Forgot to clock out</option><option>Badge reader didn't work</option><option>Stayed late for a patient</option></select></label>
+        <p class="note">Corrections are due 2 days before payday. Your manager approves in the same flow.</p>`;
+    },
+    done: () => [["Outcome", "correction sent; manager approves"], ["Rule", "R3 Timesheet cutoff"]],
+  },
+  direct_deposit_setup: {
+    cta: "Save direct deposit",
+    render() {
+      const r = records();
+      return `<p class="tlede">${r.days_to_payday === 0 ? "Today's pay is a paper check at your site's HR office. Set this up now and your next paycheck goes straight to your bank." : "Get paid straight into your bank account on payday."}</p>
+        <label class="fld"><span>Routing number</span><input disabled placeholder="Not collected in this demo"></label>
+        <label class="fld"><span>Account number</span><input disabled placeholder="Not collected in this demo"></label>
+        <label class="choice" style="display:block"><label><input type="checkbox" id="t_demo" checked><b>Use the demo account ending 0000</b><small>A real portal collects bank details only in this secure screen, never by email or chat.</small></label></label>`;
+    },
+    done: () => [["Outcome", "direct deposit saved"], ["Rule", "R8: applies from the next payroll cutoff"], ["Guardrail", "no bank details requested in any message"]],
+  },
+  enrollment_choice: {
+    cta: "Submit my choices",
+    render() {
+      return `<p class="tlede">Next year's medical plans, per paycheck. Sample rates.</p><div class="choice">
+        <label><input type="radio" name="t_plan" value="PPO" ${person().medical_plan === "PPO" ? "checked" : ""}><b>PPO</b><small>${money(136)} a paycheck · $750 deductible · any provider</small></label>
+        <label><input type="radio" name="t_plan" value="HDHP" ${person().medical_plan === "HDHP" ? "checked" : ""}><b>High-deductible + HSA</b><small>${money(66)} a paycheck · $2,500 deductible · Halden adds $500 to your HSA</small></label>
+        <label><input type="radio" name="t_plan" value="Waive"><b>Waive coverage</b><small>${money(0)} · only if you're covered elsewhere</small></label></div>
+        <p class="note">If you do nothing, your current medical plan rolls over, but an FSA doesn't.</p>`;
+    },
+    done: () => [["Outcome", `chose ${document.querySelector("input[name=t_plan]:checked")?.value || "no change"}`], ["Rule", "R1 Open enrollment"]],
+  },
+  expense_claim: {
+    cta: "Submit expenses",
+    render() {
+      const jordan = S.pid === "E0361";
+      const items = jordan ? [["Mileage between sites", "Oct 14", 86.40], ["Training course", "Nov 3", 249.00]] : [["Mileage between sites", "Last month", 42.80]];
+      return `<p class="tlede">Expenses waiting to be submitted. Claims are due within 60 days.</p>
+        <table class="cmp"><tbody>${items.map(([a, d, m]) => `<tr><td>${a}</td><td>${d}</td><td>${money(m)}</td></tr>`).join("")}</tbody></table>
+        <label class="fld"><span>Receipts</span><label class="drop" for="t_rc">Add receipts<input id="t_rc" type="file" multiple hidden></label></label>`;
+    },
+    done: () => [["Outcome", "expenses submitted; paid with the next paycheck"], ["Rule", "R10 Expense claims"]],
+  },
+  pto_carryover: {
+    cta: "Request time off",
+    render() {
+      return `<p class="tlede">You have <b>72 PTO hours</b>. Up to 40 carry past December 31, so <b>32 hours</b> expire unless you use them. Sample balance.</p>
+        <label class="fld"><span>First day off</span><input type="date" value="2026-12-28"></label><label class="fld"><span>Last day off</span><input type="date" value="2026-12-30"></label>`;
+    },
+    done: () => [["Outcome", "time off requested before hours expire"], ["Rule", "R7 PTO carryover"]],
+  },
+};
+T.k401_change = T.k401_roth_vs_trad;
+T.bank_change = T.direct_deposit_setup;
+function generic(k) {
+  const a = ARTS[k];
+  return { cta: "Done", render: () => `<p class="tlede">${esc(a.summary)}</p><ol class="steps">${a.steps.map((x) => `<li><span>${esc(x)}</span></li>`).join("")}</ol><div class="policy"><b>Halden policy</b><span>${esc(a.policy)}</span></div>`, done: () => [["Outcome", "finished the steps"]] };
+}
+function drawTool() {
+  const k = TOOL.k, t = T[k] || generic(k), st = TOOL.step;
+  $("tmTitle").textContent = ARTS[k].tool;
+  $("tmBody").innerHTML = (t.steps ? `<div class="stepper">${Array.from({ length: t.steps }, (_, i) => `<i class="${i <= st ? "on" : ""}"></i>`).join("")}</div>` : "") + t.render(st);
+  $("tmDone").textContent = typeof t.cta === "function" ? t.cta(st) : t.cta;
+  $("tmDone").disabled = false;
+  if (t.after) t.after(st);
+}
 function openTool(k) {
   const d = ARTS[k].domain;
-  S.tools.push(k); S.openTool = k;
-  $("tmTitle").textContent = ARTS[k].tool; $("toolModal").classList.add("open"); $("tmClose").focus();
-  log("beh", "Behavior", `Opened the ${ARTS[k].tool.toLowerCase()} tool.`, [["Signal", `workflow started in ${DOM[d].label}`], ["Source", "In-app behavior"], ["Layer", "Context"]]);
+  S.tools.push(k); S.openTool = k; TOOL = { k, step: 0 };
+  drawTool(); $("toolModal").classList.add("open"); $("tmDone").focus();
+  log("beh", "Behavior", `Opened the ${ARTS[k].tool.toLowerCase()} tool.`, [["Signal", `workflow started in ${DOM[d].label}`], ["Source", "In-app behavior"], ["Layer", "Activation"]]);
 }
+function swapTool(k) { S.openTool = k; TOOL = { k, step: 0 }; S.tools.push(k); drawTool(); }
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-tool]"); if (!t) return;
   openTool(t.dataset.intent);
+});
+$("tmDone").addEventListener("click", () => {
+  const k = TOOL.k, t = T[k] || generic(k);
+  if (t.steps && TOOL.step < t.steps - 1) { TOOL.step++; drawTool(); return; }
+  const kv = t.done();
+  $("toolModal").classList.remove("open");
+  S.openTool = null; S.resolved = S.resolved || []; S.resolved.push(k);
+  toast(`${ARTS[k].tool}: done`);
+  log("out", "Outcome", `Finished ${ARTS[k].tool.toLowerCase()}. Resolved without a ticket.`, [...kv, ["Recorded as", "self-service resolution, the primary success metric"], ["Layer", "Measure"]]);
+  think();
 });
 function closeTool() {
   if (!$("toolModal").classList.contains("open")) return;
@@ -826,6 +1021,7 @@ function closeTool() {
   think();
 }
 $("tmClose").addEventListener("click", closeTool);
+$("tmX").addEventListener("click", closeTool);
 $("toolModal").addEventListener("click", (e) => { if (e.target === $("toolModal")) closeTool(); });
 
 // ---------- search (plain word matching for now; the text classifier replaces it next) ----------

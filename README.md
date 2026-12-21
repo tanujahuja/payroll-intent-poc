@@ -15,8 +15,8 @@ All data is fabricated. The demo client is **Halden Health**, a fictional 500-pe
 | 1 | Product spec: intents, personas, journey map, rules, metrics | Done |
 | 2 | Fabricated hospital records and training data | Done |
 | 3 | Notebooks: data tour, text classifier, intent model, knowledge retrieval | Done |
-| 4 | The portal app with recommendations and the behind-the-scenes log | Next |
-| 5 | Deploy, case study and walkthrough | |
+| 4 | The portal app with recommendations, tools and the behind-the-scenes log | Done |
+| 5 | Deploy, case study and walkthrough | Next |
 
 ## Repository
 
