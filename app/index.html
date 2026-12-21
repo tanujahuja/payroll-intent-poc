@@ -1088,10 +1088,24 @@ function runSearch(q) {
     ["Results", "ranked 70% by the classifier, 30% by word match (notebook 04)"], ["Source", "In-app behavior"], ["Layer", "Context"]]);
   think();
 }
+// ---------- guardrail: no bank, card or ID numbers in free text ----------
+function sensitive(t) {
+  const digits = t.replace(/[\s-]/g, "");
+  if (/\b\d{3}-\d{2}-\d{4}\b/.test(t)) return "an ID number";
+  if (/\d{8,19}/.test(digits)) return "a bank or card number";
+  return "";
+}
+function blockSensitive(t, where) {
+  const what = sensitive(t); if (!what) return false;
+  log("out", "Guardrail", `Stopped ${where} text that looked like ${what}. Nothing was stored or scored.`, [["Rule", "sensitive data stays in secure screens"], ["Shown to employee", "please remove it; use the secure screen instead"], ["Layer", "Decision"]]);
+  toast("Please don't type account or ID numbers here. Use the secure screen in the tool instead.");
+  return true;
+}
 function submit(e, input) {
   e.preventDefault();
   const q = input.value.trim();
   if (!q) { input.focus(); toast("Type a question in your own words, or pick a topic below."); return; }
+  if (blockSensitive(q, "search")) { input.value = ""; return; }
   go("results", q);
 }
 $("bigForm").addEventListener("submit", (e) => submit(e, $("q")));
@@ -1128,7 +1142,8 @@ function answer(k, how) {
 $("chatForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const q = $("chatIn").value.trim(); if (!q) return;
-  $("chatIn").value = ""; addMsg("me", esc(q));
+  $("chatIn").value = "";
+  if (blockSensitive(q, "chat")) { addMsg("bot", "For your security, I removed that message. Account and ID numbers only go in the secure screen of the right tool."); return; } addMsg("me", esc(q));
   $("typing").textContent = "Assistant is typing…";
   setTimeout(() => {
     $("typing").textContent = "";
@@ -1189,6 +1204,7 @@ $("tkCancel").addEventListener("click", () => $("ticket").classList.remove("open
 $("tkSend").addEventListener("click", () => {
   const t = $("tkText").value.trim();
   if (t.length < 8) { $("tkText").focus(); $("tkSugg").textContent = "Add a sentence about what's going on."; return; }
+  if (blockSensitive(t, "ticket")) { $("tkSugg").textContent = "Remove the account or ID number, then send."; return; }
   const comb = tkGuess(), top = comb[0], id = "T-" + (2300 + Math.floor(Math.random() * 600));
   S.tickets.push({ id, k: top.id, text: t }); S.asks++;
   $("ticket").classList.remove("open"); $("chat").classList.remove("open");
