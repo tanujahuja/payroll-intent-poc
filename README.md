@@ -14,8 +14,8 @@ All data is fabricated. The demo client is **Halden Health**, a fictional 500-pe
 | --- | --- | --- |
 | 1 | Product spec: intents, personas, journey map, rules, metrics | Done |
 | 2 | Fabricated hospital records and training data | Done |
-| 3 | Notebooks: data tour, text classifier, intent model, knowledge retrieval | Next |
-| 4 | The portal app with recommendations and the behind-the-scenes log | |
+| 3 | Notebooks: data tour, text classifier, intent model, knowledge retrieval | Done |
+| 4 | The portal app with recommendations and the behind-the-scenes log | Next |
 | 5 | Deploy, case study and walkthrough | |
 
 ## Repository
@@ -26,7 +26,12 @@ scripts/
   intents.py        24 intents across 8 domains, with how people phrase them
   01_make_hospital.py        step 2: employees and two years of records
   02_make_training_data.py   step 3: weekly behavior, tickets and the modeling table
-notebooks/          Phase 3
+models/             exported models that run in the browser
+notebooks/
+  01_data_tour.ipynb            does the data behave like a real hospital's?
+  02_text_classifier.ipynb      reading what employees type
+  03_intent_model.ipynb         anticipating needs before anyone asks
+  04_knowledge_retrieval.ipynb  answering from the client's own content
 app/                Phase 4
 ```
 
@@ -40,6 +45,14 @@ python 02_make_training_data.py
 ```
 
 Both scripts use fixed random seeds, so they reproduce the same files.
+
+## Results at a glance (fabricated data)
+
+- **Anticipation:** spots weeks with a need at a PR-AUC of 0.72 against 0.15 by chance. At the 50% bar, 77% of recommendations name the right need, against 19% for hand-written rules.
+- **Needs support never sees:** 87% of correctly caught needs belonged to people who never opened a ticket.
+- **In the moment:** combining what someone types with their situation names the need 86% of the time, against 64% for text alone.
+
+Details and limits: `MODEL_CARD.md`.
 
 ## Three layers
 

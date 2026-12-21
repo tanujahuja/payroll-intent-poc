@@ -37,6 +37,7 @@ exp = pd.read_csv(D / "expenses.csv", parse_dates=["incurred_date", "submitted_d
 
 START = pd.Timestamp("2024-12-30")
 WEEKS = [date(2024, 12, 30) + timedelta(weeks=i) for i in range(104)]
+TEST_START = date(2026, 6, 29)   # first week of the test period (weeks of July 2026 onward)
 PAYDAYS = pd.to_datetime(sorted(pay.pay_date.unique()))
 
 # ---------------- phrasings: split by wording, so the test uses unseen phrasings ----------------
@@ -50,7 +51,12 @@ for k, v in INTENTS.items():
                         split="test" if j < n_test else "train"))
 phr = pd.DataFrame(phr)
 phr.to_csv(D / "query_phrasings.csv", index=False)
-by_intent = {k: g.text.tolist() for k, g in phr.groupby("intent")}
+# Text in the portal follows the split by time: weeks before July 2026 use training phrasings only,
+# later weeks use held-out phrasings only. The classifier is therefore tested on wording it never saw.
+by_intent = {sp: {k: g.text.tolist() for k, g in phr[phr.split == sp].groupby("intent")} for sp in ("train", "test")}
+SIBLINGS = {k: [j for j in INTENTS if INTENTS[j]["domain"] == v["domain"] and j != k] for k, v in INTENTS.items()}
+TICKET_WRAPS = ["{p}.", "Hi, {p}?", "Need help: {p}.", "{p}. I tried the help pages but couldn't figure it out.",
+                "Question: {p}. Thanks.", "Hello, {p}. Please call me back.", "{p}? This is urgent, payday is coming."]
 INTENT_IDS = list(INTENTS)
 
 
@@ -112,8 +118,8 @@ def situation(e, wk):
     s["new_hire"] = int(0 <= (wk - hire).days < 30)
     s["contractor"] = int(e.worker_type == "Contractor")
     s["part_time"] = int(e.part_time)
-    s["shift_night"] = int(e.shift == "Night")
-    s["shift_evening"] = int(e.shift == "Evening")
+    s["shift_night"] = int(e["shift"] == "Night")
+    s["shift_evening"] = int(e["shift"] == "Evening")
     s["lives_other_state"] = int(e.home_state != e.work_state)
     s["works_philadelphia"] = int(e.city == "Philadelphia")
     for f in ("Nursing", "Technician", "Clerical", "Contractor"):
@@ -207,8 +213,8 @@ def need_weights(s):
         "life_child": 0.30 * s["life_event_child"] * (s["life_event_days_ago"] <= 14),
         "life_move": 0.45 * s["moved_recently"],
         "onboarding_tasks": 0.35 * (s["onboarding_tasks_open"] > 0),
-        "direct_deposit_setup": 0.45 * s["direct_deposit_missing"],
-        "bank_change": 0.45 * s["bank_change_recent"],
+        "direct_deposit_setup": 0.65 * s["direct_deposit_missing"],
+        "bank_change": 0.6 * s["bank_change_recent"],
     }
     if s["contractor"]:
         for k in ("enrollment_choice", "dependent_change", "k401_roth_vs_trad", "k401_change", "k401_match_vesting", "pto_carryover"):
@@ -224,7 +230,7 @@ def ts_in(wk, night):
 
 events, tickets, feats = [], [], []
 for _, e in emp.iterrows():
-    night = e.shift == "Night"
+    night = e["shift"] == "Night"
     for wk in WEEKS:
         if wk + timedelta(days=6) < e.hire_date.date():
             continue
@@ -241,37 +247,62 @@ for _, e in emp.iterrows():
             ev.append(dict(employee_id=e.employee_id, week_start=wk, timestamp=ts_in(wk, night),
                            event_type=kind, domain=domain, page=page, text=text, workflow_step=step))
 
-        # Background browsing, with or without a need
-        if rng.random() < (0.55 if s["payday_this_week"] else 0.30):
+        sp = "test" if wk >= TEST_START else "train"
+
+        def phrase(k):
+            return noisy(rng.choice(by_intent[sp][k]))
+
+        # Background browsing, with or without a need: payday checks, and seasonal curiosity
+        if rng.random() < (0.55 if s["payday_this_week"] else 0.35):
             add("login")
-            for _ in range(rng.poisson(1.0)):
-                d = "pay" if rng.random() < 0.6 else rng.choice(DOMAINS)
+            for _ in range(rng.poisson(1.3)):
+                d = "pay" if rng.random() < 0.45 else rng.choice(DOMAINS)
                 add("page_view", d, f"{d}/home")
-            if rng.random() < 0.06:
-                k = rng.choice(INTENT_IDS)
-                add("search", INTENTS[k]["domain"], "search", noisy(rng.choice(by_intent[k])))
+            seasonal = [("benefits", s["open_enrollment_days_left"] > 0, 0.9), ("tax", s["w2_season"], 0.6),
+                        ("leave", s["december"], 0.4), ("retirement", s["december"] or s["w2_season"], 0.25)]
+            for d, on, lam in seasonal:
+                if on:
+                    for _ in range(rng.poisson(lam)):
+                        add("page_view", d, f"{d}/home")
+            if rng.random() < 0.12:
+                add("search", "", "search", phrase(rng.choice(INTENT_IDS)))
+            if rng.random() < 0.10:
+                d = rng.choice(DOMAINS); add("article_open", d, f"kb/{d}")
+            if rng.random() < 0.015:
+                k = rng.choice(INTENT_IDS); d = INTENTS[k]["domain"]
+                add("workflow_start", d, f"tool/{k}"); add("workflow_abandon", d, f"tool/{k}", step="Review")
+            if rng.random() < 0.006:
+                add("chat", "", "chat", phrase(rng.choice(INTENT_IDS)))
         outcome, contacted = "", 0
-        if need != "none":
+        quiet = need != "none" and rng.random() < 0.30   # has the need, but does nothing visible this week
+        if need != "none" and not quiet:
             v = INTENTS[need]
             d = v["domain"]
             add("login")
-            for _ in range(rng.poisson(1.4 * engage) + int(rng.random() < 0.6)):
-                add("page_view", d, f"{d}/{need}")
-            for _ in range(rng.binomial(2, 0.42)):
-                add("search", "", "search", noisy(rng.choice(by_intent[need])))
-            for _ in range(rng.poisson(0.5)):
+            for _ in range(rng.poisson(1.0 * engage) + int(rng.random() < 0.5)):
+                dd = d if rng.random() < 0.7 else rng.choice(DOMAINS)   # people wander into neighboring topics
+                add("page_view", dd, f"{dd}/{need if dd == d else 'home'}")
+            for _ in range(rng.binomial(2, 0.35)):
+                r = rng.random()
+                k = need if r < 0.65 else (rng.choice(SIBLINGS[need]) if r < 0.9 and SIBLINGS[need] else rng.choice(INTENT_IDS))
+                add("search", "", "search", phrase(k))
+            for _ in range(rng.poisson(0.4)):
                 add("article_open", d, f"kb/{need}")
             resolved = False
-            if rng.random() < 0.38:
+            if rng.random() < 0.33:
                 add("workflow_start", d, f"tool/{need}")
                 if rng.random() < (0.5 if need in COMPLEX else 0.2):
                     add("workflow_abandon", d, f"tool/{need}", step=STEP.get(need, "Review"))
                 else:
                     add("workflow_complete", d, f"tool/{need}"); resolved = True
             if not resolved and rng.random() < ASK_CHAT[v["asks"]]:
-                add("chat", "", "chat", noisy(rng.choice(by_intent[need])))
+                add("chat", "", "chat", phrase(need if rng.random() < 0.8 else rng.choice(SIBLINGS[need] or [need])))
             if not resolved and rng.random() < ASK_TICKET[v["asks"]] * min(1.6, engage):
-                txt = rng.choice(v["ticket"])
+                if sp == "train" and rng.random() < 0.3:
+                    txt = rng.choice(v["ticket"])
+                else:
+                    txt = rng.choice(TICKET_WRAPS).format(p=rng.choice(by_intent[sp][need]))
+                    txt = txt[0].upper() + txt[1:]
                 add("ticket_open", d, "ticket", txt)
                 contacted = 1
                 opened = ev[-1]["timestamp"]
@@ -281,6 +312,8 @@ for _, e in emp.iterrows():
                                     resolution_hours=hrs, resolved_how=rng.choice(["Agent answered", "Agent corrected record", "Sent self-service link"], p=[0.5, 0.3, 0.2]),
                                     satisfaction=int(rng.choice([2, 3, 4, 5], p=[0.1, 0.25, 0.4, 0.25]))))
             outcome = "self_service" if resolved else ("ticket" if contacted else "unresolved")
+        elif quiet:
+            outcome = "unresolved"
         events += ev
         # Behavior counts for the features table
         f = dict(client_id=e.client_id, employee_id=e.employee_id, week_start=wk, city=e.city, **s)
@@ -320,7 +353,7 @@ trend = pd.concat(full).rename(columns={d: f"site_ticket_trend_{d}" for d in DOM
 feats = feats.merge(trend, on=["client_id", "city", "week_start"], how="left")
 for d in DOMAINS:
     feats[f"site_ticket_trend_{d}"] = feats[f"site_ticket_trend_{d}"].fillna(0).round(2)
-feats["split"] = np.where(feats.week_start >= pd.Timestamp("2026-07-01"), "test", "train")
+feats["split"] = np.where(feats.week_start >= pd.Timestamp(TEST_START), "test", "train")
 feats.to_csv(D / "features.csv.gz", index=False)
 feats[feats.client_id == "C01"].sample(1500, random_state=1).sort_values(["employee_id", "week_start"]).to_csv(D / "features_sample.csv", index=False)
 

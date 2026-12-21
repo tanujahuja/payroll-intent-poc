@@ -216,9 +216,9 @@ for _, e in emp.iterrows():
             sched /= 2
         ot = float(rng.poisson(2.0)) * (4 if e.role_family == "Nursing" else 2) if rng.random() < 0.25 else 0.0
         hours = sched + ot
-        miss = int(rng.poisson(0.15 if e.shift == "Night" else 0.06))
+        miss = int(rng.poisson(0.15 if e["shift"] == "Night" else 0.06))
         ts.append(dict(employee_id=e.employee_id, week_start=wk, scheduled_hours=sched, overtime_hours=ot,
-                       night_hours=hours if e.shift == "Night" else 0.0, evening_hours=hours if e.shift == "Evening" else 0.0,
+                       night_hours=hours if e["shift"] == "Night" else 0.0, evening_hours=hours if e["shift"] == "Evening" else 0.0,
                        missed_punches=miss, missed_punches_fixed_same_week=int(miss > 0 and rng.random() < 0.45)))
 # Dana's story: overtime and a missed clock-out in the week of Dec 7, 2026
 tsdf = pd.DataFrame(ts)

@@ -21,10 +21,11 @@ Tax and premium figures are simplified approximations for the demo, not tax guid
 | `kb_articles.json` | 24 | a knowledge base article (one per intent) | step 2 |
 | `hr_rules.json` | 15 | a business rule or guardrail | step 2 |
 | `query_phrasings.csv` | 260 | a way of phrasing an intent | step 3 |
-| `app_events.csv.gz` | about 290,000 | an event in the portal | step 3 |
-| `ticket_history.csv` | about 3,000 | a support ticket | step 3 |
+| `app_events.csv.gz` | about 310,000 | an event in the portal | step 3 |
+| `ticket_history.csv` | about 2,400 | a support ticket | step 3 |
 | `features.csv.gz` | about 176,000 | a person-week, with every model variable and the label | step 3 |
 | `features_sample.csv`, `app_events_sample.csv` | 1,500 and 2,000 | Halden-only samples you can open on GitHub | step 3 |
+| `features_with_text.csv.gz` | about 176,000 | the modeling table plus 48 text variables | notebook 02 |
 
 ## Records (step 2)
 
@@ -69,7 +70,7 @@ Tax and premium figures are simplified approximations for the demo, not tax guid
 
 ### query_phrasings.csv
 
-How employees type each of the 24 intents. `split` is `train` or `test`. **The split is by phrasing**, so the text classifier is tested on wording it never saw. Search and chat text in `app_events` adds typing noise (dropped words, typos).
+How employees type each of the 24 intents. `split` is `train` or `test`. **The split is by phrasing**, so the text classifier is tested on wording it never saw. Text in `app_events` follows the same split by time: weeks before June 29, 2026 use training phrasings only, later weeks use held-out phrasings only. Typing noise (dropped words, typos) is added, and tickets wrap phrasings in varied sentences.
 
 ### app_events.csv.gz
 
@@ -87,7 +88,7 @@ How employees type each of the 24 intents. `split` is `train` or `test`. **The s
 
 ### features.csv.gz: the modeling table
 
-One row per person-week. **Label:** `need`, one of the 24 intents or `none`. Also `outcome` (self_service, ticket, unresolved or no_need, for analysis only) and `split`: weeks before July 1, 2026 train the model; later weeks test it, so the test is in the future relative to training.
+One row per person-week. **Label:** `need`, one of the 24 intents or `none`. Also `outcome` (self_service, ticket, unresolved or no_need, for analysis only) and `split`: weeks before June 29, 2026 train the model; later weeks test it, so the test is in the future relative to training.
 
 **Not used as model inputs:** `client_id`, `employee_id`, `week_start`, `city`, `need`, `outcome`, `split`.
 
@@ -122,12 +123,20 @@ One row per person-week. **Label:** `need`, one of the 24 intents or `none`. Als
 | | `abandoned_<domain>` (8) | Workflows started and left unfinished in each domain |
 | | `searches`, `chats`, `tickets_opened` | How many of each |
 | **Ticket history** | `site_ticket_trend_<domain>` (8) | Tickets per 100 employees at the same client and site in that domain over the previous 8 weeks |
-| **Text (added in Phase 3)** | `text_<domain>` (8) | What the text classifier reads in this week's searches, chats and tickets |
+| **Text (added in notebook 02)** | `search_text_<intent>` (24) | Text classifier probabilities from this week's searches, summed |
+| | `ask_text_<intent>` (24) | The same, from chats and tickets |
 
-`chats`, `tickets_opened` and the text variables power the **in-the-moment** mode. Phase 3 also tests the model **without** them, to measure how well it anticipates a need before the person asks anyone.
+`chats`, `tickets_opened` and the `ask_text_` variables come only once someone is already asking, so the anticipation model **never uses them**. They are used in the in-the-moment test in notebook 03.
 
 **Never used as variables:** health, religion, ethnicity, age, gender or other protected traits (guardrail G2). Marital status isn't stored; only the event of a recent marriage is, because it opens a benefits window.
 
 ## How the label was decided
 
-Each week, a person's situation (from the records) sets how likely each need is. For example, a pay statement missing 24 hours of night differential makes "shift pay missing" very likely. One need, or none, is drawn from those odds. Behavior then follows the need, with noise: some people with a need do nothing visible, and some people without one browse anyway. A hidden "engagement" factor, which no model sees, changes how active each person is. This keeps the problem realistic: the model can't simply read the answer off a single variable.
+Each week, a person's situation (from the records) sets how likely each need is. For example, a pay statement missing 24 hours of night differential makes "shift pay missing" very likely. One need, or none, is drawn from those odds. Behavior then follows the need, with noise:
+
+- About 30% of needs stay quiet: the person does nothing visible that week.
+- People wander into neighboring topics, and some searches match a related intent rather than the real one.
+- Everyone browses seasonally, such as benefits pages in November and tax pages in January, need or not.
+- A hidden "engagement" factor, which no model sees, changes how active each person is.
+
+This keeps the problem realistic: the model can't read the answer off a single variable.
