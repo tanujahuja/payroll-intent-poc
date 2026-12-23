@@ -751,7 +751,7 @@ function drawStart() {
 }
 $("pcards").addEventListener("click", (e) => { const b = e.target.closest("[data-pid]"); if (b) { pick.pid = b.dataset.pid; drawStart(); } });
 $("dates").addEventListener("click", (e) => { const b = e.target.closest("[data-date]"); if (b && !b.disabled) { pick.date = b.dataset.date; drawStart(); } });
-$("enter").addEventListener("click", () => { newSession(pick.pid, pick.date); enter(); });
+$("enter").addEventListener("click", () => { newSession(pick.pid, pick.date); $("q").value = ""; $("miniQ").value = ""; enter(); });
 function openStart() { if (S) pick = { pid: S.pid, date: S.date }; drawStart(); $("start").classList.add("open"); }
 $("switchBtn").addEventListener("click", openStart);
 $("resetBtn").addEventListener("click", () => { try { sessionStorage.removeItem(KEY); } catch (e) {} S = null; openStart(); });
