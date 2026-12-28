@@ -238,6 +238,16 @@ p{margin:0}
 .tfoot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line);margin-top:14px}
 .tfoot .cta:disabled{opacity:.45;cursor:not-allowed}
 .tlede{color:var(--ink2);margin-bottom:12px;font-size:15px}
+.ho{display:grid;gap:14px;font-size:15px}
+.ho .band{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:12px 14px}
+.ho .band b{font-size:16px}
+.ho .band.dest{flex-direction:column;align-items:flex-start;gap:6px}
+.ho .kind{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 9px;background:#e4eef3;color:#0f5f7a;white-space:nowrap}
+.ho .kind.agent{background:#efe9fb;color:#5b3fa8}.ho .kind.human{background:#fdf0e2;color:#8a4b0c}
+.ho h3{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin:0 0 6px}
+.ho ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.ho .pk{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#f6f8fa;border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;max-height:170px;overflow:auto}
+.ho .loop{border-left:3px solid var(--brand);padding:8px 12px;background:#fff;font-size:14px;color:var(--ink2)}
 .cmp{width:100%;border-collapse:collapse;font-size:14.5px}
 .cmp th,.cmp td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 .cmp th:first-child,.cmp td:first-child{text-align:left}
@@ -1276,8 +1286,75 @@ function generic(k) {
   const a = ARTS[k];
   return { cta: "Done", render: () => `<p class="tlede">${esc(a.summary)}</p><ol class="steps">${a.steps.map((x) => `<li><span>${esc(x)}</span></li>`).join("")}</ol><div class="policy"><b>Halden policy</b><span>${esc(a.policy)}</span></div>`, done: () => [["Outcome", "finished the steps"]] };
 }
+// ---------- hand-off: where anticipation ends ----------
+// The platform's job is to notice the need and pass it on with context. What happens next
+// belongs to a workflow, an AI agent or a person, and its outcome comes back as a label.
+const W = "workflow", A = "agent", H = "human";
+const HANDOFF = {
+  pay_change_explain: [A, "Pay explainer agent", "compares this check with the last one line by line"],
+  pay_shift_missing: [W, "Payroll correction workflow", "reviews the timecard and pays any missing differential off-cycle"],
+  comp_breakdown: [W, "Total rewards statement", "builds the pay-plus-benefits view"],
+  w4_update: [W, "W-4 withholding update", "updates federal withholding from the next payroll"],
+  tax_forms: [W, "W-2 retrieval and reissue", "finds or reissues the form"],
+  multistate_tax: [H, "Payroll tax specialist", "checks resident and work-state withholding and fixes setup"],
+  enrollment_choice: [A, "Benefits decision support agent", "compares plans on cost for their situation"],
+  benefits_eligibility: [W, "Eligibility check", "confirms what they can enroll in and when"],
+  dependent_change: [W, "Qualifying life event enrollment", "adds or removes the dependent within the window"],
+  k401_roth_vs_trad: [A, "Retirement education agent", "explains the trade-off (education, not advice)"],
+  k401_change: [W, "401(k) contribution change", "sends the new rate to the plan provider"],
+  k401_match_vesting: [W, "Vesting statement", "shows the match and the vested share"],
+  missed_punch: [W, "Timecard correction", "adds the punch and routes it to the manager to approve"],
+  overtime_rules: [A, "Pay rules agent", "explains how their hours were paid"],
+  expense_claim: [W, "Expense reimbursement", "submits the claim for approval"],
+  pto_carryover: [W, "Time-off request", "books time before hours expire"],
+  unpaid_leave: [H, "Leave of absence specialist", "works through leave options and what happens to benefits"],
+  shift_swap: [W, "Shift swap request", "finds cover and gets manager sign-off"],
+  life_marriage: [W, "Life event checklist", "orchestrates name, benefits and tax updates"],
+  life_child: [W, "Life event checklist", "orchestrates dependent, benefits and tax updates"],
+  life_move: [W, "Life event checklist", "orchestrates address and state tax updates"],
+  onboarding_tasks: [W, "Onboarding checklist", "walks through the forms still open"],
+  direct_deposit_setup: [W, "Direct deposit setup", "verifies the bank and switches off paper checks"],
+  bank_change: [W, "Direct deposit update", "verifies the new bank before the next payroll"],
+};
+const KIND = { workflow: ["Self-service workflow", ""], agent: ["AI agent", "agent"], human: ["Specialist", "human"] };
+function handoffInfo(k) {
+  const c = CARDS.find((x) => x.k === k), v = inputs(), pr = predictNow(v);
+  const p = (pr.needs.find((n) => n.id === k) || { p: 0 }).p;
+  const how = !c ? "They went looking for it themselves" : c.src === "model" ? "Predicted by the model" : c.both ? "Predicted by the model, with a deadline" : c.src === "chain" ? "Next step after a life event" : c.src === "ticket" ? "From their ticket" : "Deadline rule";
+  const hot = facts(records()).filter((f) => f.hot).map((f) => f.text), me = person();
+  if (me.home_state !== me.work_state) hot.unshift(`lives in ${me.home_state}, works in ${me.work_state}`);
+  const recent = S.log.filter((x) => x.kind === "beh").slice(0, 4).map((x) => x.text.replace(/\.$/, "")).reverse();
+  return { c, p, how, reasons: reasonsFor(k, v), hot, recent };
+}
+function handoffHTML(k) {
+  const a = ARTS[k], [kind, to, does] = HANDOFF[k] || [W, a.tool, "completes the request"], h = handoffInfo(k), [kl, kc] = KIND[kind];
+  const packet = [
+    `employee:        ${S.pid} (${person().title})`,
+    `need:            ${k}`,
+    `confidence:      ${pct(h.p)}`,
+    `surfaced by:     ${h.how}`,
+    `signals:         ${h.reasons.join("; ") || "records and recent activity"}`,
+    `on file:         ${h.hot.join("; ") || "nothing unusual"}`,
+    `this session:    ${h.recent.join(" → ") || "nothing yet"}`,
+    `already read:    ${[...new Set(S.articles)].map((x) => ARTS[x].title).join("; ") || "none"}`,
+  ].join("\n");
+  return `<div class="ho">
+    <p class="tlede">This is where the platform's job ends. It noticed the need and passes it on, so ${esc(person().first || "the employee")} doesn't have to explain it again.</p>
+    <div><h3>What it anticipated</h3><div class="band"><b>${esc(a.title)}</b><span style="margin-left:auto;color:var(--ink2)">${esc(h.how)}${h.p >= 0.01 ? ` · ${pct(h.p)}` : ""}</span></div></div>
+    <div><h3>Where it goes</h3><div class="band dest"><span class="kind ${kc}">${kl}</span><span><b>${esc(to)}</b> ${esc(does)}</span></div></div>
+    <div><h3>What goes with it</h3><div class="pk">${esc(packet)}</div></div>
+    <div class="loop"><b>How the loop closes.</b> When the ${kind === H ? "specialist" : kind === A ? "agent" : "workflow"} reports back (resolved, escalated or abandoned), that outcome is logged against this prediction and becomes a training label. In this demo the portal stops here; the ${kind === H ? "specialist's work" : kind === A ? "agent" : "workflow"} itself is out of scope.</div>
+  </div>`;
+}
 function drawTool() {
-  const k = TOOL.k, t = T[k] || generic(k), st = TOOL.step;
+  const k = TOOL.k;
+  if (TOOL.handoff) {
+    $("tmTitle").textContent = "Hand-off";
+    $("tmBody").innerHTML = handoffHTML(k);
+    $("tmDone").textContent = "Hand off"; $("tmDone").disabled = false; $("tmClose").textContent = "Not now";
+    return;
+  }
+  const t = T[k] || generic(k), st = TOOL.step;
   $("tmTitle").textContent = ARTS[k].tool;
   $("tmBody").innerHTML = (t.steps ? `<div class="stepper">${Array.from({ length: t.steps }, (_, i) => `<i class="${i <= st ? "on" : ""}"></i>`).join("")}</div>` : "") + t.render(st);
   $("tmDone").textContent = typeof t.cta === "function" ? t.cta(st) : t.cta;
@@ -1286,9 +1363,9 @@ function drawTool() {
 }
 function openTool(k) {
   const d = ARTS[k].domain;
-  S.tools.push(k); S.openTool = k; TOOL = { k, step: 0 };
+  S.tools.push(k); S.openTool = k; TOOL = { k, step: 0, handoff: true };
   drawTool(); $("toolModal").classList.add("open"); $("tmDone").focus();
-  log("beh", "Behavior", `Opened the ${ARTS[k].tool.toLowerCase()} tool.`, [["Signal", `workflow started in ${DOM[d].label}`], ["Source", "In-app behavior"], ["Layer", "Activation"]]);
+  log("beh", "Behavior", `Opened the hand-off for ${ARTS[k].title.toLowerCase()}.`, [["Signal", `workflow started in ${DOM[d].label}`], ["Source", "In-app behavior"], ["Layer", "Activation"]]);
 }
 function swapTool(k) { S.openTool = k; TOOL = { k, step: 0 }; S.tools.push(k); drawTool(); }
 document.addEventListener("click", (e) => {
@@ -1297,7 +1374,21 @@ document.addEventListener("click", (e) => {
 });
 $("tmDone").addEventListener("click", () => {
   if (TOOL && TOOL.k === "__score") { $("toolModal").classList.remove("open"); $("tmClose").hidden = false; TOOL = null; return; }
-  const k = TOOL.k, t = T[k] || generic(k);
+  const k = TOOL.k;
+  if (TOOL.handoff) {
+    const [kind, to] = HANDOFF[k] || [W, ARTS[k].tool], h = handoffInfo(k);
+    $("toolModal").classList.remove("open");
+    S.openTool = null; S.resolved = S.resolved || []; S.resolved.push(k);
+    (S.handoffs ||= []).push({ k, to, kind, p: h.p, how: h.how });
+    if (CLEARS[k]) S.events.push({ type: "clear", k, day: S.offset || 0 });
+    toast(`Handed off to ${to}`);
+    log("out", "Hand-off", `Handed off to ${to}. The platform's part ends here; the loop closes when it reports back.`, [
+      ["Need", `${ARTS[k].title} (${pct(h.p)})`], ["Surfaced by", h.how], ["Goes to", `${KIND[kind][0]}: ${to}`],
+      ["Context sent", `${h.reasons.length} signals, ${h.hot.length} record facts, ${h.recent.length} recent actions`],
+      ["Closes the loop", "the outcome comes back as a label for retraining"], ["Recorded as", "hand-off without a ticket, the primary success metric"], ["Layer", "Measure"]]);
+    think(); return;
+  }
+  const t = T[k] || generic(k);
   if (t.steps && TOOL.step < t.steps - 1) { TOOL.step++; drawTool(); return; }
   const kv = t.done();
   $("toolModal").classList.remove("open");
@@ -1314,7 +1405,7 @@ function closeTool() {
   const k = S.openTool; if (!k) return;
   const d = ARTS[k].domain;
   S.abandoned[d] = (S.abandoned[d] || 0) + 1; S.openTool = null;
-  log("beh", "Behavior", `Left the ${ARTS[k].tool.toLowerCase()} tool without finishing.`,
+  log("beh", "Behavior", `Didn't hand off ${ARTS[k].title.toLowerCase()} yet.`,
     [["Signal", `abandoned_${d} = ${S.abandoned[d]}`], ["Why it matters", "an unfinished workflow is one of the clearest signs of a live need"], ["Source", "In-app behavior"], ["Layer", "Context"]]);
   think();
 }
