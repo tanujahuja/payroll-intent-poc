@@ -1068,15 +1068,17 @@ function runSearch(q) {
   const ranked = Object.keys(ARTS).map((k) => ({ a: ARTS[k], s: 0.7 * pt[k] + 0.3 * words[k].s / maxW, hits: words[k].hits })).sort((x, y) => y.s - x.s);
   const top3 = tp.classes.map((c, i) => [c, tp.p[i]]).sort((x, y) => y[1] - x[1]).slice(0, 3);
   const wordTop = Math.max(...Object.values(words).map((w) => w.s));
-  S.searches.push(q);
-  if (!qt.length || (top3[0][1] < 0.3 && wordTop < 1.6)) {
+  // only searches the classifier understood count as a signal; the rest are logged and ignored
+  if (tp.inScope) S.searches.push(q); else (S.ignored = S.ignored || []).push(q);
+  // out-of-scope text never feeds the model; weak word matches still get results
+  if (!qt.length || (!tp.inScope && (tp.pOther >= 0.7 || wordTop < 1.6))) {
     $("rMeta").textContent = "";
     $("rList").innerHTML = `<div class="oos"><h2>That's outside what this portal can help with</h2><p>It covers your pay and HR at Halden. Try rephrasing, or pick a topic:</p><div class="scope">${C.domains.map((d) => `<button class="chip" data-go="domain" data-arg="${d.id}">${esc(d.label)}</button>`).join("")}</div></div>`;
-    log("out", "Gap", `Searched “${q}”. Nothing in scope matched.`, [["Text classifier", top3.map(([c, p]) => `${ARTS[c].title} ${pct(p)}`).join(" · ")], ["Decision", "best guess under 30% and no word match, so it's out of scope"], ["Recorded as", "an out-of-scope question, to review for missing content"], ["Layer", "Measure"]]);
+    log("out", "Gap", `Searched “${q}”. Not a pay or HR question, so it was ignored.`, [["Text classifier", `not a payroll or HR question ${pct(tp.pOther)} · best need ${ARTS[top3[0][0]].title} ${pct(top3[0][1])}`], ["Decision", "out of scope: no results forced, and the anticipation scores don't change"], ["Recorded as", "an out-of-scope question, to review for missing content"], ["Layer", "Measure"]]);
     think(); return;
   }
   // the search's meaning becomes model input: probabilities added to search_text_<intent>
-  tp.classes.forEach((c, i) => { if (tp.p[i] >= 0.02) S.textSum[c] = +((S.textSum[c] || 0) + tp.p[i]).toFixed(3); });
+  if (tp.inScope) tp.classes.forEach((c, i) => { if (tp.p[i] >= 0.02) S.textSum[c] = +((S.textSum[c] || 0) + tp.p[i]).toFixed(3); });
   const list = ranked.filter((r, i) => i === 0 || r.s >= Math.max(0.12, ranked[0].s * 0.3)).slice(0, 4);
   $("rMeta").textContent = list.length === 1 ? "1 article matches" : `${list.length} articles match, best first`;
   const hl = (text, hits) => hits.length ? esc(text).replace(new RegExp(`\\b(${hits.map((h) => h.replace(/[^a-z0-9]/g, "")).filter(Boolean).join("|")})\\w*`, "gi"), "<mark>$&</mark>") : esc(text);
@@ -1084,7 +1086,7 @@ function runSearch(q) {
     `<p class="more">Not what you meant? Try different words, ask the <button id="moreAsk">assistant</button>, or <button data-go="domain" data-arg="${list[0].a.domain}">browse ${esc(DOM[list[0].a.domain].label.toLowerCase())}</button>.</p>`;
   $("moreAsk").addEventListener("click", () => openChat(q));
   log("beh", "Behavior", `Searched “${q}”.`, [["Text classifier", top3.map(([c, p]) => `${ARTS[c].title} ${pct(p)}`).join(" · ")],
-    ["Signal", `searches = ${S.searches.length}; search_text_${top3[0][0]} = ${(S.textSum[top3[0][0]] || 0).toFixed(2)}`],
+    ["Signal", tp.inScope ? `searches = ${S.searches.length}; search_text_${top3[0][0]} = ${(S.textSum[top3[0][0]] || 0).toFixed(2)}` : `too unclear to count (not payroll ${pct(tp.pOther)}, best need ${pct(top3[0][1])}): results shown, scores unchanged`],
     ["Results", "ranked 70% by the classifier, 30% by word match (notebook 04)"], ["Source", "In-app behavior"], ["Layer", "Context"]]);
   think();
 }
@@ -1150,9 +1152,9 @@ $("chatForm").addEventListener("submit", (e) => {
     const tp = Engine.textProba(q), comb = Engine.combine(tp, inputs());
     const tTop = Math.max(...tp.p), top = comb[0];
     const parts = comb.slice(0, 3).map((x) => `${ARTS[x.id].title} ${pct(x.p)} (text ${pct(x.text)} × situation ${pct(x.ctx)})`).join(" · ");
-    if (tTop < 0.3 && top.p < 0.5) {
+    if (!tp.inScope) {
       addMsg("bot", `I can help with pay and HR at Halden: pay, tax, benefits, retirement, time, leave, life events and getting set up. Could you say a bit more?<span class="opts"><button data-chat="ticket">Raise a ticket instead</button></span>`);
-      log("out", "Gap", `Asked the assistant “${q}”. Nothing in scope matched.`, [["Combined", parts], ["Decision", "too unsure to answer; asked them to say more"], ["Layer", "Measure"]]);
+      log("out", "Gap", `Asked the assistant “${q}”. Not a pay or HR question, so it was ignored.`, [["Text classifier", `not a payroll or HR question ${pct(tp.pOther)} · best need ${pct(tTop)}`], ["Decision", "asked them to say more; the anticipation scores don't change"], ["Layer", "Measure"]]);
     } else if (top.p >= Engine.answerBar()) {
       log("pred", "In the moment", `Typed “${q}”. Combined with their situation: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}).`, [["Combined", parts], ["Text alone would say", `${ARTS[tp.classes[tp.p.indexOf(tTop)]].title} ${pct(tTop)}`], ["Decision", "above 50%, so answer directly"], ["Layer", "Prediction"]]);
       answer(top.id, `text classifier × intent model, equal weight (notebook 03)`);
@@ -1192,7 +1194,8 @@ function openTicket(k) {
 function tkGuess() {
   const t = $("tkText").value.trim();
   if (t.length < 8) { $("tkSugg").textContent = ""; return null; }
-  const comb = Engine.combine(Engine.textProba(t), inputs());
+  const tp = Engine.textProba(t), comb = Engine.combine(tp, inputs());
+  if (!tp.inScope) { $("tkSugg").textContent = "This doesn't read like a pay or HR question, so it'll go to the general help desk."; comb.outOfScope = true; return comb; }
   $("tkSugg").innerHTML = comb[0].p >= 0.35 ? `Looks like: <b>${esc(ARTS[comb[0].id].title)}</b>. It'll go straight to the right payroll team.` : "We'll route it once you add a little more detail.";
   return comb;
 }

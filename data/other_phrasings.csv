@@ -1,0 +1,121 @@
+text,intent,group,split
+how do i install citrix,other,it_and_access,test
+my laptop vpn is not working,other,it_and_access,test
+outlook keeps crashing,other,it_and_access,test
+teams audio not working,other,it_and_access,test
+locked out of my workstation,other,it_and_access,test
+my keyboard is broken,other,it_and_access,test
+my badge doesn't open the door,other,it_and_access,train
+vpn is down,other,it_and_access,train
+need access to the shared drive,other,it_and_access,train
+pager is not receiving pages,other,it_and_access,train
+wifi in the break room is slow,other,it_and_access,train
+my vpn won't connect,other,it_and_access,train
+reset my email password,other,it_and_access,train
+two factor code never arrives,other,it_and_access,train
+printer on 4 west is jammed,other,it_and_access,train
+need admin rights on my laptop,other,it_and_access,train
+zoom link not working,other,it_and_access,train
+epic is frozen again,other,it_and_access,train
+computer is really slow today,other,it_and_access,train
+need a new monitor,other,it_and_access,train
+how to connect to guest wifi,other,it_and_access,train
+screen keeps flickering,other,it_and_access,train
+my phone won't sync email,other,it_and_access,train
+can't log into epic,other,it_and_access,train
+where is the employee entrance,other,facilities_and_site,test
+elevator b is out of order,other,facilities_and_site,test
+room 312 is too cold,other,facilities_and_site,test
+the ac in the nurses station is broken,other,facilities_and_site,test
+lost and found location,other,facilities_and_site,train
+vending machine took my money,other,facilities_and_site,train
+who do i call about a leak,other,facilities_and_site,train
+how do i get a parking pass,other,facilities_and_site,train
+fire drill schedule,other,facilities_and_site,train
+is the gym open on weekends,other,facilities_and_site,train
+parking garage is full,other,facilities_and_site,train
+shuttle schedule to the main campus,other,facilities_and_site,train
+locker room key,other,facilities_and_site,train
+where can i park overnight,other,facilities_and_site,train
+where is the cafeteria,other,facilities_and_site,train
+where do i drop off scrubs,other,facilities_and_site,train
+restock crash cart,other,clinical_and_work,test
+supply room is out of gloves,other,clinical_and_work,test
+floor census today,other,clinical_and_work,test
+sepsis bundle checklist,other,clinical_and_work,test
+how to order lab tests,other,clinical_and_work,train
+how do i chart a med pass,other,clinical_and_work,train
+handoff report template,other,clinical_and_work,train
+where are the iv pumps,other,clinical_and_work,train
+where is the pyxis machine,other,clinical_and_work,train
+patient chart won't load,other,clinical_and_work,train
+discharge paperwork for patients,other,clinical_and_work,train
+need a translator for a patient,other,clinical_and_work,train
+code blue protocol,other,clinical_and_work,train
+infection control policy for masks,other,clinical_and_work,train
+who is on call for cardiology,other,clinical_and_work,train
+how to page the charge nurse,other,clinical_and_work,train
+hey there,other,chit_chat,test
+never mind,other,chit_chat,test
+how are you,other,chit_chat,test
+thanks,other,chit_chat,test
+hello,other,chit_chat,test
+what's up,other,chit_chat,test
+nice,other,chit_chat,train
+hi,other,chit_chat,train
+hmm,other,chit_chat,train
+yo,other,chit_chat,train
+testing 123,other,chit_chat,train
+ok,other,chit_chat,train
+anyone there,other,chit_chat,train
+good morning,other,chit_chat,train
+lol,other,chit_chat,train
+are you a robot,other,chit_chat,train
+bye,other,chit_chat,train
+test,other,chit_chat,train
+sup,other,chit_chat,train
+thank you so much,other,chit_chat,train
+who are you,other,chit_chat,train
+cool,other,chit_chat,train
+what can you do,other,chit_chat,train
+you are great,other,chit_chat,train
+what time is it,other,random_world,test
+translate hello to spanish,other,random_world,test
+weather tomorrow,other,random_world,test
+is the mall open today,other,random_world,test
+traffic on i-71,other,random_world,test
+tell me a joke,other,random_world,train
+song lyrics,other,random_world,train
+dog food recommendations,other,random_world,train
+how tall is mount everest,other,random_world,train
+how to fix a flat tire,other,random_world,train
+flights to orlando,other,random_world,train
+best running shoes,other,random_world,train
+who won the game last night,other,random_world,train
+movie times tonight,other,random_world,train
+stock price of apple,other,random_world,train
+what is the capital of france,other,random_world,train
+recipe for banana bread,other,random_world,train
+how many ounces in a cup,other,random_world,train
+news today,other,random_world,train
+best pizza near me,other,random_world,train
+fff,other,gibberish,test
+????,other,gibberish,test
+asdfgh jkl,other,gibberish,test
+lkjhg,other,gibberish,test
+qqq www,other,gibberish,test
+aaaaaa,other,gibberish,train
+mnbvc,other,gibberish,train
+ghgh,other,gibberish,train
+zxcvbnm,other,gibberish,train
+xxxx,other,gibberish,train
+blah blah,other,gibberish,train
+.....,other,gibberish,train
+hjkl,other,gibberish,train
+asdf,other,gibberish,train
+123456,other,gibberish,train
+ppp,other,gibberish,train
+abc,other,gibberish,train
+sdfsdf sdf,other,gibberish,train
+jjjj kkk,other,gibberish,train
+qwerty,other,gibberish,train

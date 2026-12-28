@@ -57,7 +57,13 @@
     const known = feats.length;
     const m = Math.max(...z), e = z.map((x) => Math.exp(x - m)), s = e.reduce((a, b) => a + b, 0);
     const p = e.map((x) => x / s);
-    return { classes: TC.classes, p, known };
+    // the "other" class (not a payroll or HR question) is split off: callers see the 24 needs only
+    const oi = TC.classes.indexOf(TC.other_class || "other");
+    if (oi < 0) return { classes: TC.classes, p, known, pOther: 0, inScope: true, raw: p };
+    const classes = TC.classes.filter((_, i) => i !== oi), pn = p.filter((_, i) => i !== oi);
+    const pOther = p[oi], top = Math.max(...pn);
+    const inScope = pOther < TC.other_threshold && top >= TC.need_floor;
+    return { classes, p: pn, known, pOther, inScope, raw: p };
   }
 
   // ---------- intent model ----------
