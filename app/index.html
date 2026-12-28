@@ -427,6 +427,7 @@ p{margin:0}
     <h2>Behind the scenes</h2>
     <p class="sub">What the platform sees and decides. Employees never see this panel.</p>
     <div class="who"><div><b id="sWho"></b><span id="sWhen"></span></div><div class="acts"><button class="sbtn" id="switchBtn">Switch employee</button><button class="sbtn" id="resetBtn">Start over</button></div></div>
+    <div id="evalbar" class="evalbar" hidden></div>
     <div id="watch" class="watch" aria-live="polite"></div>
     <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="log" id="tabLog">Live log</button><button role="tab" aria-selected="false" data-tab="know" id="tabKnow">What it knows</button><button role="tab" aria-selected="false" data-tab="life" id="tabLife">Life happens</button></div>
     <div id="pLog" role="tabpanel"><ol class="log" id="log"></ol></div>
@@ -456,6 +457,23 @@ p{margin:0}
 .dates button span{font-size:12.5px;color:var(--ink2)}
 .dates button[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand2)}
 .dates button:disabled{opacity:.45;cursor:not-allowed}
+.hide{margin-top:16px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:12px;font-size:14px;color:var(--ink2)}
+.hide label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.hide input{margin-top:3px}
+.hide b{color:var(--ink)}
+.hide select{margin-top:10px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+.evalbar{background:#3a2b22;color:#ffe2cf;border-radius:12px;padding:12px;margin:0 0 12px;font-size:13.5px}
+.evalbar b{color:#fff;display:block;margin-bottom:4px}
+.evalbar button{margin-top:8px}
+.side.sealed .watch,.side.sealed .tabs,.side.sealed #pLog,.side.sealed #pKnow{display:none!important}
+.score h3{font-size:15px;margin:14px 0 6px}
+.score .big{font-size:22px;font-weight:600;margin:4px 0 2px}
+.score table{width:100%;border-collapse:collapse;font-size:13px}
+.score td,.score th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.score th{color:var(--ink2);font-weight:600}
+.score tr.got td{background:#eaf7f0}
+.score th:first-child{width:28px}.score th:nth-child(2){width:46%}
+.score .meter{display:inline-block;height:8px;border-radius:4px;background:var(--brand);vertical-align:middle;margin-right:6px}
 .sfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
 .sfoot p{font-size:13px;color:var(--ink2);max-width:46ch}
 </style>
@@ -465,6 +483,8 @@ p{margin:0}
     <p class="lede">Pick a Halden employee and a day. The portal loads their records; everything else is up to you.</p>
     <div class="pcards" id="pcards"></div>
     <div class="dates" id="dates" role="group" aria-label="Day"></div>
+    <div class="hide"><label><input type="checkbox" id="hideOn"> <b>Test it.</b> Secretly pick what you need, use the portal however you like, and see how fast it figures it out.</label>
+      <select id="hideNeed" aria-label="Your hidden need" hidden></select></div>
     <div class="sfoot"><p>Each visit starts fresh. What you do stays in this browser tab only.</p><button class="cta" id="enter">Enter the portal</button></div>
   </div>
 </div>
@@ -573,9 +593,10 @@ function applyLife(r) {
   if (r.dependent_update_pending && r.life_event_days_ago > 30) r.dependent_update_pending = 0;
   return r;
 }
-function newSession(pid, date) {
+function newSession(pid, date, hidden) {
   S = { pid, date, clock: START_CLOCK[pid], log: [], visits: {}, abandoned: {}, searches: [], articles: [], tools: [], feedback: [], asks: 0, openTool: null,
-        textSum: {}, dismissed: [], seen: [], sig: "", chat: [], tickets: [], offset: 0, events: [] };
+        textSum: {}, dismissed: [], seen: [], sig: "", chat: [], tickets: [], offset: 0, events: [],
+        eval: hidden ? { intent: hidden, steps: [], actions: 0, ended: false } : null };
   const p = person(), r = records();
   const notable = facts(r).filter((f) => f.hot).length;
   log("rec", "Records", `Signed in as ${p.name.replace(/\.$/, "")}. Loaded records from HR, payroll, time and benefits for ${fmtD(date)}.`,
@@ -941,9 +962,54 @@ function think(trigger) {
     S.log[0].kv = (S.log[0].kv || []).concat([["Prediction", `no change: ${ARTS[top.id].title} ${pct(top.p)}`]]);
     save(); drawLog(); drawKnow();
   }
+  if (S.eval && !S.eval.ended) {
+    const E = S.eval, last = E.steps[E.steps.length - 1], same = last && last.raw === S.cause;
+    if (!same && last) E.actions += 1;   // a re-draw without a new action updates the last step instead of adding one
+    const predicted = CARDS.filter((c) => c.src === "model" || c.both).map((c) => c.k);
+    const step = { n: E.actions, raw: S.cause, cause: E.steps.length && !same ? (S.cause || "action") : "Signed in", top: top.id, p: +top.p.toFixed(3),
+      none: +pr.pNone.toFixed(3), ip: E.intent === "none" ? null : +((pr.needs.find((n) => n.id === E.intent) || { p: 0 }).p).toFixed(3), predicted, all: CARDS.map((c) => c.k) };
+    if (same) { step.cause = last.cause; E.steps[E.steps.length - 1] = step; } else E.steps.push(step);
+  }
   S.prevP = Object.fromEntries(pr.needs.map((n) => [n.id, n.p])); S.prevNone = pr.pNone;
-  drawCards(); drawWatch(pr, r); save();
+  drawCards(); drawWatch(pr, r); drawEval(); save();
 }
+// ---------- hide your intent: a test anyone can run ----------
+function drawEval() {
+  const on = S.eval && !S.eval.ended;
+  $("side").classList.toggle("sealed", !!on);
+  $("evalbar").hidden = !S.eval;
+  if (!S.eval) return;
+  $("evalbar").innerHTML = on
+    ? `<b>Test running: your need is sealed</b>The predictions are hidden until you end the test, so they can't guide you. Use the portal however you like. ${S.eval.actions} actions so far.<br><button class="sbtn" id="endTest">End test and see the scorecard</button>`
+    : `<b>Test finished</b>You secretly needed: ${esc(S.eval.intent === "none" ? "nothing, just browsing" : ARTS[S.eval.intent].title)}. <button class="sbtn" id="showScore">Show scorecard again</button>`;
+}
+function scorecard() {
+  const E = S.eval, steps = E.steps, none = E.intent === "none";
+  const hitStep = none ? null : steps.find((s) => s.predicted.includes(E.intent) || s.all.includes(E.intent));
+  const predStep = none ? null : steps.find((s) => s.predicted.includes(E.intent));
+  const wrong = [...new Set(steps.flatMap((s) => s.predicted).filter((k) => k !== E.intent))];
+  const quiet = steps.filter((s) => !s.predicted.length).length;
+  const verdict = none ? (wrong.length ? `It suggested ${wrong.length} thing${wrong.length > 1 ? "s" : ""} you didn't need.` : "It correctly stayed quiet the whole time.")
+    : predStep ? `It predicted your need after ${predStep.n} action${predStep.n === 1 ? "" : "s"}${predStep.n === 0 ? " (at sign-in)" : ""}.`
+    : hitStep ? `A deadline rule surfaced it after ${hitStep.n} action${hitStep.n === 1 ? "" : "s"}, but the model never got above the bar.` : "It never surfaced your need.";
+  const rows = steps.map((s) => `<tr class="${!none && s.predicted.includes(E.intent) ? "got" : ""}"><td>${s.n}</td><td>${esc(s.cause)}</td>
+    <td>${none ? `${Math.round(s.none * 100)}% no need` : `<span class="meter" style="width:${Math.max(2, s.ip * 80)}px"></span>${Math.round(s.ip * 100)}%`}</td><td>${esc(ARTS[s.top].title)} ${Math.round(s.p * 100)}%</td></tr>`).join("");
+  $("tmTitle").textContent = "Your test scorecard";
+  $("tmBody").innerHTML = `<div class="score"><p>You secretly needed: <b>${esc(none ? "nothing, just browsing" : ARTS[E.intent].title)}</b></p><p class="big">${esc(verdict)}</p>
+    <p>${E.actions} actions · wrong suggestions: ${wrong.length ? esc(wrong.map((k) => ARTS[k].title).join(", ")) : "none"} · stayed quiet on ${quiet} of ${steps.length} steps</p>
+    <h3>Step by step</h3><table><thead><tr><th>#</th><th>What you did</th><th>${none ? "Chance of no need" : "Your need"}</th><th>Its top guess</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  $("tmDone").textContent = "Close"; $("tmClose").hidden = true; S.openTool = null; TOOL = { k: "__score", step: 0 };
+  $("toolModal").classList.add("open");
+}
+document.addEventListener("click", (e) => {
+  if (e.target.id === "endTest") {
+    S.eval.ended = true;
+    log("out", "Test", "Test ended: the hidden need was revealed and scored.", [["Hidden need", S.eval.intent === "none" ? "nothing" : ARTS[S.eval.intent].title], ["Actions", String(S.eval.actions)], ["Layer", "Measure"]]);
+    save(); drawEval(); scorecard();
+  }
+  if (e.target.id === "showScore") scorecard();
+});
+
 // ---------- what it's watching: every need's state, live ----------
 function drawWatch(pr, r) {
   const off = [...S.dismissed, ...(S.resolved || [])], last = S.watchPrev || {};
@@ -975,7 +1041,14 @@ function drawStart() {
 }
 $("pcards").addEventListener("click", (e) => { const b = e.target.closest("[data-pid]"); if (b) { pick.pid = b.dataset.pid; drawStart(); } });
 $("dates").addEventListener("click", (e) => { const b = e.target.closest("[data-date]"); if (b && !b.disabled) { pick.date = b.dataset.date; drawStart(); } });
-$("enter").addEventListener("click", () => { newSession(pick.pid, pick.date); $("q").value = ""; $("miniQ").value = ""; enter(); });
+$("hideNeed").innerHTML = `<option value="">Choose what you secretly need…</option><option value="none">Nothing, I'm just browsing</option>` +
+  C.domains.map((d) => `<optgroup label="${esc(d.label)}">${Object.values(ARTS).filter((a) => a.domain === d.id).map((a) => `<option value="${a.intent}">${esc(a.title)}</option>`).join("")}</optgroup>`).join("");
+$("hideOn").addEventListener("change", () => { $("hideNeed").hidden = !$("hideOn").checked; });
+$("enter").addEventListener("click", () => {
+  const hid = $("hideOn").checked ? $("hideNeed").value : "";
+  if ($("hideOn").checked && !hid) { $("hideNeed").focus(); toast("Pick your secret need first, or untick Test it."); return; }
+  newSession(pick.pid, pick.date, hid); $("q").value = ""; $("miniQ").value = ""; enter();
+});
 function openStart() { if (S) pick = { pid: S.pid, date: S.date }; drawStart(); $("start").classList.add("open"); }
 $("switchBtn").addEventListener("click", openStart);
 $("resetBtn").addEventListener("click", () => { try { sessionStorage.removeItem(KEY); } catch (e) {} S = null; openStart(); });
@@ -1223,6 +1296,7 @@ document.addEventListener("click", (e) => {
   openTool(t.dataset.intent);
 });
 $("tmDone").addEventListener("click", () => {
+  if (TOOL && TOOL.k === "__score") { $("toolModal").classList.remove("open"); $("tmClose").hidden = false; TOOL = null; return; }
   const k = TOOL.k, t = T[k] || generic(k);
   if (t.steps && TOOL.step < t.steps - 1) { TOOL.step++; drawTool(); return; }
   const kv = t.done();
@@ -1235,7 +1309,8 @@ $("tmDone").addEventListener("click", () => {
 });
 function closeTool() {
   if (!$("toolModal").classList.contains("open")) return;
-  $("toolModal").classList.remove("open");
+  $("toolModal").classList.remove("open"); $("tmClose").hidden = false;
+  if (TOOL && TOOL.k === "__score") { TOOL = null; return; }
   const k = S.openTool; if (!k) return;
   const d = ARTS[k].domain;
   S.abandoned[d] = (S.abandoned[d] || 0) + 1; S.openTool = null;
@@ -1467,6 +1542,8 @@ Promise.all([fetch("models/text_classifier.json").then((r) => r.json()), fetch("
     else openStart();
   })
   .catch((err) => { $("loading").textContent = "Couldn't load the models: " + err.message; });
+// read-only snapshot for automated evaluation runs
+window.__demo = { state: () => JSON.parse(JSON.stringify(S)), predict: () => predictNow(), cards: () => CARDS.map((c) => ({ k: c.k, src: c.src, both: !!c.both })) };
 }
 </script>
 </body>

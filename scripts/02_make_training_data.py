@@ -282,6 +282,16 @@ for _, e in emp.iterrows():
                 add("workflow_start", d, f"tool/{k}"); add("workflow_abandon", d, f"tool/{k}", step="Review")
             if rng.random() < 0.006:
                 add("chat", "", "chat", phrase(rng.choice(INTENT_IDS)))
+        # Curious browsing: some weeks people click around one or two topics a lot with no need at all
+        # (reading about benefits on a break, checking how the 401(k) works). Without this, the model
+        # learns that several visits to one topic always means a need, and over-reacts to free play.
+        if rng.random() < 0.10:
+            add("login")
+            for d in rng.choice(DOMAINS, size=int(rng.integers(1, 3)), replace=False):
+                for _ in range(int(rng.integers(2, 6))):
+                    add("page_view" if rng.random() < 0.7 else "article_open", d, f"{d}/home")
+            if rng.random() < 0.25:
+                add("search", "", "search", phrase(rng.choice(INTENT_IDS)))
         outcome, contacted = "", 0
         quiet = need != "none" and rng.random() < 0.30   # has the need, but does nothing visible this week
         if need != "none" and not quiet:
