@@ -1,0 +1,44 @@
+[
+ {
+  "do": "start",
+  "pid": "E0007",
+  "date": "2026-12-18"
+ },
+ {
+  "do": "search",
+  "text": "check wrong"
+ },
+ {
+  "do": "life",
+  "what": "punch"
+ },
+ {
+  "do": "click",
+  "n": 8,
+  "lab": "Pay Why this paycheck is different Paychecks change when deductions, hours or taxes change"
+ },
+ {
+  "do": "click",
+  "n": 6,
+  "lab": "Why am I seeing this?"
+ },
+ {
+  "do": "click",
+  "n": 4,
+  "lab": "Review my pay"
+ },
+ {
+  "do": "click",
+  "n": 3,
+  "lab": "Hand off"
+ },
+ {
+  "do": "ask",
+  "text": "cafeteria open christmas?"
+ },
+ {
+  "do": "click",
+  "n": 18,
+  "lab": "Yes, that's it"
+ }
+]
