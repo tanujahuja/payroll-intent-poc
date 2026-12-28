@@ -1,0 +1,44 @@
+[
+ {
+  "do": "start",
+  "pid": "E0112",
+  "date": "2026-09-16"
+ },
+ {
+  "do": "life",
+  "what": "marriage"
+ },
+ {
+  "do": "search",
+  "text": "emergancy contact update"
+ },
+ {
+  "do": "click",
+  "n": 6
+ },
+ {
+  "do": "click",
+  "n": 6
+ },
+ {
+  "do": "ask",
+  "text": "how much more does it cost per check to add my wife to my medical"
+ },
+ {
+  "do": "click",
+  "n": 4
+ },
+ {
+  "do": "fill",
+  "n": 5,
+  "text": "Priya"
+ },
+ {
+  "do": "click",
+  "n": 8
+ },
+ {
+  "do": "click",
+  "n": 3
+ }
+]

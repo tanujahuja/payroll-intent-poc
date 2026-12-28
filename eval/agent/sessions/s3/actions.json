@@ -1,0 +1,43 @@
+[
+ {
+  "do": "start",
+  "pid": "E0233",
+  "date": "2026-12-18"
+ },
+ {
+  "do": "search",
+  "text": "cafeteria free meal employees"
+ },
+ {
+  "do": "click",
+  "n": 4
+ },
+ {
+  "do": "click",
+  "n": 25
+ },
+ {
+  "do": "click",
+  "n": 2
+ },
+ {
+  "do": "ask",
+  "text": "whats the wifi password lol. also when do i actually get paid"
+ },
+ {
+  "do": "ask",
+  "text": "when is payday"
+ },
+ {
+  "do": "click",
+  "n": 23
+ },
+ {
+  "do": "click",
+  "n": 21
+ },
+ {
+  "do": "click",
+  "n": 8
+ }
+]

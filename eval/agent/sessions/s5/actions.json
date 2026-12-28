@@ -1,0 +1,47 @@
+[
+ {
+  "do": "start",
+  "pid": "E0007",
+  "date": "2026-09-16"
+ },
+ {
+  "do": "search",
+  "text": "pto balance"
+ },
+ {
+  "do": "click",
+  "n": 5
+ },
+ {
+  "do": "click",
+  "n": 6
+ },
+ {
+  "do": "click",
+  "n": 6
+ },
+ {
+  "do": "click",
+  "n": 9
+ },
+ {
+  "do": "ask",
+  "text": "my mom is having surgery in october and i need maybe 3 or 4 weeks off to take care of her. is that fmla? do i keep my insurance"
+ },
+ {
+  "do": "ask",
+  "text": "family medical leave"
+ },
+ {
+  "do": "click",
+  "n": 14
+ },
+ {
+  "do": "click",
+  "n": 6
+ },
+ {
+  "do": "click",
+  "n": 7
+ }
+]

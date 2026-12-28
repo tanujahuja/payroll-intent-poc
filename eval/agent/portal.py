@@ -19,7 +19,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 URL = "http://localhost:8811/app/"
-COLLECT = r"""() => {
+COLLECT = r"""(clickLab) => {
   const vis = (el) => el && el.offsetParent !== null && getComputedStyle(el).visibility !== "hidden";
   const roots = [];
   const tm = document.getElementById("toolModal"), chat = document.getElementById("chat");
@@ -36,6 +36,7 @@ COLLECT = r"""() => {
       let lab = (el.getAttribute("aria-label") || el.innerText || el.placeholder || el.value || "").replace(/\s+/g, " ").trim().slice(0, 90);
       if (!lab) continue;
       const kind = ["INPUT", "TEXTAREA"].includes(el.tagName) && !["radio", "checkbox", "submit", "button"].includes(el.type) ? "text box" : (el.tagName === "SELECT" ? "dropdown" : "button");
+      if (clickLab && lab === clickLab) { el.click(); return { clicked: true }; }
       n++; el.setAttribute("data-ag", n); items.push({ n, lab, kind, region: name });
     }
   }
@@ -47,9 +48,13 @@ COLLECT = r"""() => {
 async def apply(pg, a, items):
     k = a["do"]
     if k == "click":
-        it = next((i for i in items if i["n"] == a["n"]), None)
+        # On replay, find the item by its label first (numbers can shift as the assistant answers)
+        it = next((i for i in items if a.get("lab") and i["lab"] == a["lab"]), None) or next((i for i in items if i["n"] == a["n"]), None)
         if not it: return "No item with that number."
-        await pg.evaluate(f"() => document.querySelector('[data-ag=\"{a['n']}\"]').click()")
+        a["lab"] = it["lab"]
+        await pg.wait_for_timeout(300)
+        r = await pg.evaluate(COLLECT, a["lab"])          # find and click by label in one step (the assistant re-renders as it answers)
+        if not r.get("clicked"): return "That item is no longer on the screen."
     elif k == "fill":
         await pg.fill(f"[data-ag=\"{a['n']}\"]", a["text"])
         await pg.evaluate(f"() => document.querySelector('[data-ag=\"{a['n']}\"]').dispatchEvent(new Event('change', {{bubbles: true}}))")
@@ -94,14 +99,14 @@ async def main():
         await pg.goto(URL); await pg.wait_for_function("() => window.__demo && document.querySelector('[data-pid]')")
         s = log[0]
         await pg.click(f"[data-pid={s['pid']}]"); await pg.click(f"[data-date='{s['date']}']"); await pg.click("#enter"); await pg.wait_for_timeout(80)
-        view = await pg.evaluate(COLLECT)
+        view = await pg.evaluate(COLLECT, None)
         for a in log[1:]:
-            await apply(pg, a, view["items"]); view = await pg.evaluate(COLLECT)
+            await apply(pg, a, view["items"]); view = await pg.evaluate(COLLECT, None)
         msg = ""
         if new:
             msg = await apply(pg, new, view["items"])
             if not msg: log.append(new)
-            view = await pg.evaluate(COLLECT)
+            view = await pg.evaluate(COLLECT, None)
         logf.write_text(json.dumps(log, indent=1))
         # Evaluator-only record (the agent is told not to read it)
         st = await pg.evaluate("() => ({ cards: __demo.cards(), pred: __demo.predict() })")

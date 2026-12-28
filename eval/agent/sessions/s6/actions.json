@@ -1,0 +1,52 @@
+[
+ {
+  "do": "start",
+  "pid": "E0112",
+  "date": "2026-12-18"
+ },
+ {
+  "do": "life",
+  "what": "bonus"
+ },
+ {
+  "do": "search",
+  "text": "why is bonus taxed so much"
+ },
+ {
+  "do": "click",
+  "n": 5
+ },
+ {
+  "do": "click",
+  "n": 10
+ },
+ {
+  "do": "click",
+  "n": 3
+ },
+ {
+  "do": "ask",
+  "text": "can i put part of my bonus in my 401k so it doesnt get taxed as much"
+ },
+ {
+  "do": "search",
+  "text": "401k bonus contribution"
+ },
+ {
+  "do": "click",
+  "n": 5
+ },
+ {
+  "do": "click",
+  "n": 10
+ },
+ {
+  "do": "fill",
+  "n": 3,
+  "text": "10"
+ },
+ {
+  "do": "click",
+  "n": 8
+ }
+]

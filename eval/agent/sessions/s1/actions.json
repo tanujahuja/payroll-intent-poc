@@ -1,0 +1,36 @@
+[
+ {
+  "do": "start",
+  "pid": "E0007",
+  "date": "2026-12-18"
+ },
+ {
+  "do": "search",
+  "text": "parking garage holiday"
+ },
+ {
+  "do": "click",
+  "n": 5
+ },
+ {
+  "do": "click",
+  "n": 4
+ },
+ {
+  "do": "fill",
+  "n": 3,
+  "text": "the 2 extra nights i picked up thanksgiving week (11/26, 11/27) - also was the overtime paid for those?"
+ },
+ {
+  "do": "click",
+  "n": 5
+ },
+ {
+  "do": "ask",
+  "text": "did i get overtime for the extra shifts too or just the night diff thing"
+ },
+ {
+  "do": "ask",
+  "text": "overtime. i worked 2 extra 12s that week, was that time and a half"
+ }
+]

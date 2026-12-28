@@ -1,0 +1,46 @@
+[
+ {
+  "do": "start",
+  "pid": "E0361",
+  "date": "2026-11-20"
+ },
+ {
+  "do": "search",
+  "text": "vpn token expired"
+ },
+ {
+  "do": "search",
+  "text": "nj pa tax both"
+ },
+ {
+  "do": "click",
+  "n": 5
+ },
+ {
+  "do": "click",
+  "n": 6
+ },
+ {
+  "do": "click",
+  "n": 2
+ },
+ {
+  "do": "ask",
+  "text": "is my pay taking out pa AND nj state tax? my friend says i shouldnt pay both. i live in cherry hill"
+ },
+ {
+  "do": "home"
+ },
+ {
+  "do": "click",
+  "n": 23
+ },
+ {
+  "do": "click",
+  "n": 21
+ },
+ {
+  "do": "click",
+  "n": 1
+ }
+]
