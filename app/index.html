@@ -528,7 +528,7 @@ const LIFE = {
 // finishing a tool fixes the record behind it
 const CLEARS = { dependent_change: ["dependent_update_pending"], missed_punch: ["missed_punches_open"], expense_claim: ["expense_oldest_pending_days"],
   direct_deposit_setup: ["direct_deposit_missing"], onboarding_tasks: ["onboarding_tasks_open"], enrollment_choice: ["enrollment_incomplete", "enrollment_stalled_retirement"],
-  k401_roth_vs_trad: ["enrollment_stalled_retirement"], pto_carryover: ["pto_over_carryover"], life_move: ["moved_recently"] };
+  k401_roth_vs_trad: ["enrollment_stalled_retirement"], pto_carryover: ["pto_over_carryover"], life_move: ["moved_recently"], multistate_tax: ["tax_setup_pending"] };
 function applyLife(r) {
   const off = S.offset || 0, p = P.people[S.pid];
   if (off) {
@@ -540,9 +540,11 @@ function applyLife(r) {
     const age = off - ev.day;
     if (ev.type === "clear") { (CLEARS[ev.k] || []).forEach((f) => { r[f] = 0; }); continue; }
     if (ev.type === "marriage" || ev.type === "child" || ev.type === "remove_dep") {
-      r.life_event_days_ago = age; r.life_event_marriage = ev.type === "marriage" ? 1 : 0; r.life_event_child = ev.type === "child" ? 1 : 0; r.dependent_update_pending = 1;
+      r.life_event_days_ago = age; r.life_event_marriage = ev.type === "marriage" ? 1 : 0; r.life_event_child = ev.type === "child" ? 1 : 0;
+      r.life_event_removed = ev.type === "remove_dep" ? 1 : 0; r.dependent_update_pending = 1;
     }
-    if (ev.type === "move") { r.moved_recently = age <= 21 ? 1 : 0; r.moved_to_other_state = ev.state !== ev.from ? 1 : 0; r.lives_other_state = ev.state !== p.work_state ? 1 : 0; }
+    if (ev.type === "move") { r.moved_recently = age <= 21 ? 1 : 0; r.moved_to_other_state = ev.state !== ev.from ? 1 : 0; r.lives_other_state = ev.state !== p.work_state ? 1 : 0;
+      r.tax_setup_pending = ev.state !== ev.from && age <= 120 ? 1 : 0; }
     if (ev.type === "bank") { r.bank_change_recent = age < 7 ? 1 : 0; r.direct_deposit_missing = 0; }
     if (ev.type === "punch") r.missed_punches_open = (r.missed_punches_open || 0) + 1;
     if (ev.type === "expense") r.expense_oldest_pending_days = Math.max(r.expense_oldest_pending_days || 0, age);
@@ -602,6 +604,8 @@ function facts(r) {
   if (r.expense_oldest_pending_days) add(`An expense has waited ${r.expense_oldest_pending_days} days to be submitted (60-day limit)`, "Expenses", r.expense_oldest_pending_days > 40);
   if (r.moved_recently) add(r.moved_to_other_state ? `Moved to ${p.home_state} in the last 3 weeks` : "Moved home in the last 3 weeks", "HR", true);
   if (r.lives_other_state && r.moved_to_other_state) add(`Now lives in ${p.home_state}, works in ${p.work_state}`, "Tax", true);
+  if (r.tax_setup_pending) add("State tax setup not updated since the move", "Payroll", true);
+  if (r.life_event_removed && r.dependent_update_pending) add("A dependent is leaving coverage", "Benefits", true);
   return out;
 }
 function drawKnow() {
@@ -702,7 +706,7 @@ const FL = {
   enrollment_stalled_retirement: "stalled at the retirement step", life_event_days_ago: "a recent life event", dependent_update_pending: "dependent not yet added",
   life_event_marriage: "a recent marriage", life_event_child: "a new child", moved_recently: "a recent move", moved_to_other_state: "a move to another state",
   onboarding_tasks_open: "open onboarding tasks", direct_deposit_missing: "no direct deposit on file", bank_change_recent: "a bank change this week",
-  pto_over_carryover: "PTO above the carryover limit", expense_oldest_pending_days: "an unsubmitted expense", open_enrollment_days_left: "open enrollment days left",
+  pto_over_carryover: "PTO above the carryover limit", life_event_removed: "a dependent leaving coverage", tax_setup_pending: "state tax setup not updated after a move", expense_oldest_pending_days: "an unsubmitted expense", open_enrollment_days_left: "open enrollment days left",
   days_to_payday: "days until payday", payday_this_week: "payday this week", december: "year end", w2_season: "tax-form season", month: "time of year",
   shift_night: "night shift", lives_other_state: "living in another state", works_philadelphia: "Philadelphia wage tax", contractor: "contractor status",
   new_hire: "being a new hire", tenure_weeks: "time at Halden", searches: "number of searches", enrolled_401k: "401(k) enrollment",

@@ -161,7 +161,8 @@ def situation(e, wk):
         elif hire <= date(wk.year, 11, 1):
             s["enrollment_incomplete"] = 1
     # Life events
-    for k in ("life_event_days_ago", "dependent_update_pending", "moved_recently", "moved_to_other_state", "life_event_marriage", "life_event_child"):
+    for k in ("life_event_days_ago", "dependent_update_pending", "moved_recently", "moved_to_other_state", "life_event_marriage", "life_event_child",
+              "life_event_removed", "tax_setup_pending"):
         s[k] = 0
     for kind, ev_d, upd, new_state in life_by.get(eid, []):
         ago = (end - ev_d).days
@@ -169,10 +170,16 @@ def situation(e, wk):
             s["life_event_days_ago"] = ago
             s["life_event_marriage"] = int(kind == "Marriage")
             s["life_event_child"] = int(kind == "Birth or adoption")
+            s["life_event_removed"] = int(kind == "Dependent removed")
             s["dependent_update_pending"] = int(ago <= 30 and (upd is None or upd > end))
+        other = isinstance(new_state, str) and new_state != e.home_state
         if kind == "Move" and 0 <= ago <= 21:
             s["moved_recently"] = 1
-            s["moved_to_other_state"] = int(isinstance(new_state, str) and new_state != e.home_state)
+            s["moved_to_other_state"] = int(other)
+        if kind == "Move" and other and 0 <= ago:
+            # living somewhere new changes which state taxes apply, until payroll's tax setup is updated
+            s["lives_other_state"] = int(new_state != e.work_state)
+            s["tax_setup_pending"] = int(ago <= 120 and (upd is None or upd > end))
     # Onboarding and banking
     s["onboarding_tasks_open"], s["direct_deposit_missing"] = 0, 0
     if 0 <= (wk - hire).days < 45:
@@ -194,9 +201,11 @@ def need_weights(s):
         "pay_change_explain": 0.003 + 0.12 * big_change * s["new_statement_this_week"] + 0.04 * s["w2_season"] * s["new_statement_this_week"],
         "pay_shift_missing": 0.002 + 0.55 * (s["differential_hours_unpaid"] > 0),
         "comp_breakdown": 0.002 + 0.01 * (s["tenure_weeks"] < 26),
-        "w4_update": 0.002 + 0.12 * (s["life_event_days_ago"] > 0) + 0.03 * s["w2_season"] + 0.06 * s["new_hire"],
+        "w4_update": 0.002 + 0.12 * (s["life_event_days_ago"] > 0) * (1 - s["life_event_removed"]) + 0.03 * s["w2_season"] + 0.06 * s["new_hire"]
+                     + 0.04 * s["tax_setup_pending"],
         "tax_forms": 0.002 + 0.10 * s["w2_season"] + 0.08 * s["new_hire"],
-        "multistate_tax": 0.002 + 0.02 * s["lives_other_state"] + 0.05 * s["lives_other_state"] * s["w2_season"] + 0.35 * s["moved_to_other_state"],
+        "multistate_tax": 0.002 + 0.02 * s["lives_other_state"] + 0.05 * s["lives_other_state"] * s["w2_season"] + 0.35 * s["moved_to_other_state"]
+                          + 0.12 * s["tax_setup_pending"],
         "enrollment_choice": 0.25 * s["enrollment_incomplete"] * (1 - s["enrollment_stalled_retirement"]),
         "benefits_eligibility": 0.002 + 0.14 * s["new_hire"] + 0.015 * s["part_time"] + 0.03 * s["contractor"],
         "dependent_change": 0.30 * s["dependent_update_pending"],
@@ -204,7 +213,7 @@ def need_weights(s):
         "k401_change": 0.002 + 0.025 * s["december"] + 0.025 * s["w2_season"],
         "k401_match_vesting": 0.002 + 0.01 * (50 <= s["tenure_weeks"] <= 60) + 0.006 * s["enrolled_401k"],
         "missed_punch": 0.004 + 0.35 * (s["missed_punches_open"] > 0),
-        "overtime_rules": 0.002 + 0.03 * (s["overtime_hours"] >= 8),
+        "overtime_rules": 0.002 + 0.03 * (s["overtime_hours"] >= 8) + 0.05 * (s["overtime_hours"] >= 12),
         "expense_claim": 0.002 + 0.22 * (s["expense_oldest_pending_days"] > 40),
         "pto_carryover": 0.002 + 0.12 * s["pto_over_carryover"],
         "unpaid_leave": 0.002,

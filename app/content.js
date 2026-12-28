@@ -172,7 +172,21 @@ window.CONTENT = {
     "deductions went up on my paycheck",
     "check is short this week",
     "what changed on my pay statement",
-    "pay decreased for no reason"
+    "pay decreased for no reason",
+    "my pay dropped this time",
+    "why did i get less money",
+    "check is short compared to last time",
+    "deductions went up why",
+    "take home pay changed",
+    "paid less this period",
+    "why so many taxes on my check",
+    "explain the difference on my paystub",
+    "my net is way lower",
+    "something off with my pay this week",
+    "pay went down after the new year",
+    "smaller paycheck no reason",
+    "why is my direct deposit less",
+    "paystub looks different"
    ]
   },
   "pay_shift_missing": {
@@ -200,7 +214,21 @@ window.CONTENT = {
     "evening differential missing",
     "underpaid for night shifts",
     "shift premium not showing",
-    "overtime not paid correctly"
+    "overtime not paid correctly",
+    "didnt get paid for my night shifts",
+    "shift diff missing again",
+    "night premium not paid",
+    "weekend differential not on stub",
+    "worked nights but no extra pay",
+    "my differential is wrong",
+    "differential hours missing from pay",
+    "underpaid for night hours",
+    "overtime hours not on my check",
+    "short on overtime pay",
+    "the extra shift i picked up isnt there",
+    "missing hours on paycheck",
+    "they didnt pay my night rate",
+    "nights paid at day rate"
    ]
   },
   "comp_breakdown": {
@@ -226,7 +254,21 @@ window.CONTENT = {
     "break down my salary and benefits",
     "how is my hourly rate calculated",
     "employer contributions explained",
-    "total rewards statement"
+    "total rewards statement",
+    "what does halden pay for my insurance",
+    "my total pay including benefits",
+    "full value of my job",
+    "how much is my package worth",
+    "employer contributions to my benefits",
+    "total rewards statement",
+    "how much do they pay toward health insurance",
+    "breakdown of my salary and benefits",
+    "what am i really making",
+    "value of benefits plus pay",
+    "how much is the company 401k match worth to me",
+    "annual comp summary",
+    "total compensation letter",
+    "what does my employer contribute"
    ]
   },
   "w4_update": {
@@ -254,7 +296,21 @@ window.CONTENT = {
     "withhold more tax",
     "withholding allowances",
     "update w4 form",
-    "owe taxes every year how to fix"
+    "owe taxes every year how to fix",
+    "change my tax withholding",
+    "too much federal tax taken out",
+    "want less tax withheld",
+    "fill out a new w4",
+    "update filing status",
+    "claim my dependents on w4",
+    "withholding after having a baby",
+    "w4 for two jobs",
+    "i owe taxes every year how to fix",
+    "more tax taken out please",
+    "update w-4 married filing jointly",
+    "exempt from withholding",
+    "adjust withholding",
+    "w4 calculator"
    ]
   },
   "tax_forms": {
@@ -282,7 +338,21 @@ window.CONTENT = {
     "print my tax form",
     "tax documents",
     "new hire tax forms",
-    "state tax form"
+    "state tax form",
+    "need my w2 for taxes",
+    "where can i find last years w2",
+    "1099 or w2",
+    "print my w2",
+    "w2 not received",
+    "lost my w2",
+    "tax documents download",
+    "when do w2s come out",
+    "corrected w2",
+    "w-2c",
+    "my w2 has the wrong address",
+    "get tax statement",
+    "year end tax form",
+    "w2 for my accountant"
    ]
   },
   "multistate_tax": {
@@ -310,7 +380,21 @@ window.CONTENT = {
     "nonresident state tax",
     "do i pay tax in both states",
     "work location tax",
-    "wrong state on my paycheck"
+    "wrong state on my paycheck",
+    "paying tax to the wrong state",
+    "moved states which taxes apply",
+    "reciprocity between pa and nj",
+    "work in ohio live in pennsylvania",
+    "two state taxes on my check",
+    "philly wage tax question",
+    "local tax wrong",
+    "state withholding after moving",
+    "i work across state lines",
+    "nonresident state tax",
+    "do i owe new jersey tax",
+    "change my work state for taxes",
+    "city tax on my paycheck",
+    "wrong state on my paystub"
    ]
   },
   "enrollment_choice": {
@@ -338,7 +422,21 @@ window.CONTENT = {
     "is my plan changing next year",
     "open enrollment help",
     "dental plan options",
-    "hsa or fsa"
+    "hsa or fsa",
+    "help me pick a medical plan",
+    "which plan is cheapest",
+    "hdhp or ppo for my family",
+    "open enrollment is confusing",
+    "best health plan for me",
+    "compare dental options",
+    "cost of each plan per paycheck",
+    "what changed in benefits next year",
+    "enroll in benefits for next year",
+    "deadline to pick benefits",
+    "should i switch plans",
+    "plan comparison",
+    "deductible comparison",
+    "benefits choices 2027"
    ]
   },
   "benefits_eligibility": {
@@ -366,7 +464,21 @@ window.CONTENT = {
     "benefits waiting period",
     "part time benefits",
     "what does my job get",
-    "per diem benefits"
+    "per diem benefits",
+    "am i eligible for benefits",
+    "do contractors get insurance",
+    "when can i enroll",
+    "benefits for part time staff",
+    "waiting period for insurance",
+    "do i qualify for dental",
+    "eligible for vision",
+    "benefits start date",
+    "can per diem get benefits",
+    "who is eligible for the hsa",
+    "benefits for new employees",
+    "am i covered yet",
+    "eligibility for health plan",
+    "can i get benefits as agency staff"
    ]
   },
   "dependent_change": {
@@ -394,7 +506,21 @@ window.CONTENT = {
     "add child to dental",
     "change coverage to family",
     "add dependent after marriage",
-    "qualifying life event add spouse"
+    "qualifying life event add spouse",
+    "add my newborn to insurance",
+    "put my kid on my plan",
+    "remove my ex from insurance",
+    "drop spouse from coverage",
+    "add my partner to benefits",
+    "son aging out of coverage",
+    "add stepchild to plan",
+    "change coverage to family",
+    "take someone off my plan",
+    "add dependent after wedding",
+    "remove dependent",
+    "update dependents",
+    "cover my husband",
+    "add baby to health insurance"
    ]
   },
   "k401_roth_vs_trad": {
@@ -420,7 +546,21 @@ window.CONTENT = {
     "what is a roth 401k",
     "roth 401k explained",
     "traditional 401k tax benefit",
-    "which 401k option"
+    "which 401k option",
+    "is roth better than pretax",
+    "roth vs regular 401k",
+    "should i do roth or traditional",
+    "after tax 401k vs pretax",
+    "difference roth 401k",
+    "which 401k type",
+    "roth contribution pros and cons",
+    "pretax or roth",
+    "roth or traditional for retirement",
+    "choose roth",
+    "tax now or later 401k",
+    "roth option in our plan",
+    "what is a roth 401k",
+    "traditional 401k vs roth"
    ]
   },
   "k401_change": {
@@ -446,7 +586,21 @@ window.CONTENT = {
     "change 401k amount",
     "max out 401k",
     "start contributing to 401k",
-    "401k contribution limit"
+    "401k contribution limit",
+    "raise my 401k",
+    "lower my retirement contribution",
+    "contribute more to retirement",
+    "change 401k percent",
+    "pause my 401k",
+    "max out 401k",
+    "start contributing to 401k",
+    "401k deferral change",
+    "update retirement savings amount",
+    "increase to 10 percent",
+    "how do i change my contribution",
+    "stop retirement deductions",
+    "catch up contributions",
+    "401k percentage"
    ]
   },
   "k401_match_vesting": {
@@ -472,7 +626,21 @@ window.CONTENT = {
     "employer contribution 401k",
     "match not showing",
     "fully vested",
-    "vested balance"
+    "vested balance",
+    "how much does halden match",
+    "am i fully vested",
+    "vesting percent",
+    "when does the match vest",
+    "company match 401k",
+    "do i lose the match if i leave",
+    "vested balance",
+    "match schedule",
+    "employer 401k contribution",
+    "how vesting works",
+    "years until vested",
+    "match formula",
+    "is the match immediate",
+    "vesting for part time"
    ]
   },
   "missed_punch": {
@@ -500,7 +668,21 @@ window.CONTENT = {
     "my hours are wrong",
     "clock in error",
     "timecard missing a day",
-    "how to correct my time"
+    "how to correct my time",
+    "forgot to punch out",
+    "didnt clock in this morning",
+    "missing punch on timecard",
+    "timesheet missing a shift",
+    "kronos missing my clock out",
+    "forgot to badge out",
+    "my hours are wrong on timesheet",
+    "fix a missed punch",
+    "punch correction",
+    "forgot to clock out last night",
+    "time card error",
+    "clocked in late by mistake",
+    "edit my timesheet",
+    "missed clock out yesterday"
    ]
   },
   "overtime_rules": {
@@ -526,7 +708,21 @@ window.CONTENT = {
     "double time rules",
     "holiday pay overtime",
     "how is overtime calculated",
-    "overtime for nurses"
+    "overtime for nurses",
+    "when do i get overtime",
+    "is overtime after 40 hours",
+    "overtime on 12s",
+    "how is ot calculated",
+    "double time rules",
+    "overtime for night shift",
+    "do holidays count for overtime",
+    "overtime rate",
+    "why wasnt this overtime",
+    "ot after 8 hours",
+    "overtime policy",
+    "time and a half rules",
+    "overtime for part time",
+    "how many hours before overtime"
    ]
   },
   "expense_claim": {
@@ -552,7 +748,21 @@ window.CONTENT = {
     "expense deadline",
     "reimburse my training course",
     "submit receipts",
-    "contractor expenses"
+    "contractor expenses",
+    "get paid back for mileage",
+    "reimburse my parking",
+    "submit receipts",
+    "expense for training course",
+    "claim travel costs",
+    "mileage between sites",
+    "how long to submit expenses",
+    "expense deadline",
+    "reimbursement form",
+    "paid for scrubs can i expense",
+    "conference costs reimbursement",
+    "upload receipt",
+    "expense not submitted",
+    "file an expense"
    ]
   },
   "pto_carryover": {
@@ -578,7 +788,21 @@ window.CONTENT = {
     "pto at year end",
     "check my time off balance",
     "pto payout",
-    "vacation hours expire"
+    "vacation hours expire",
+    "will i lose my vacation hours",
+    "how much pto rolls over",
+    "pto expiring",
+    "use my pto before year end",
+    "vacation balance",
+    "pto rollover limit",
+    "carry over vacation",
+    "time off balance",
+    "pto cap",
+    "how many hours can i keep",
+    "pto at end of year",
+    "lose pto",
+    "accrued pto",
+    "check my vacation days"
    ]
   },
   "unpaid_leave": {
@@ -604,7 +828,21 @@ window.CONTENT = {
     "unpaid time off request",
     "leave of absence unpaid",
     "how does unpaid leave affect benefits",
-    "request unpaid days"
+    "request unpaid days",
+    "take a leave of absence",
+    "time off without pay",
+    "personal leave unpaid",
+    "leave of absence request",
+    "can i take a month off",
+    "unpaid time off policy",
+    "lwop",
+    "extended leave",
+    "leave without pay effect on benefits",
+    "sabbatical",
+    "unpaid family leave",
+    "how to request unpaid leave",
+    "time off with no pay",
+    "leave of absence and insurance"
    ]
   },
   "shift_swap": {
@@ -630,7 +868,21 @@ window.CONTENT = {
     "request time off",
     "holiday schedule",
     "who can cover my shift",
-    "schedule change request"
+    "schedule change request",
+    "trade a shift",
+    "swap shifts with someone",
+    "give away my shift",
+    "pick up an open shift",
+    "request off next friday",
+    "change my schedule",
+    "cover my shift",
+    "switch my night shift",
+    "schedule change request",
+    "shift trade request",
+    "need a day off",
+    "request time off",
+    "swap my weekend",
+    "find someone to cover"
    ]
   },
   "life_marriage": {
@@ -656,7 +908,21 @@ window.CONTENT = {
     "changed my last name",
     "newlywed what to update",
     "married update w4 and benefits",
-    "after wedding paperwork"
+    "after wedding paperwork",
+    "got married last week",
+    "changing my last name",
+    "newly married checklist",
+    "what to update after wedding",
+    "marriage and benefits",
+    "update marital status after wedding",
+    "name change on paycheck",
+    "married now what",
+    "wedding benefits changes",
+    "just married",
+    "update my name",
+    "spouse benefits after marriage",
+    "marriage certificate upload",
+    "after getting married"
    ]
   },
   "life_child": {
@@ -682,7 +948,21 @@ window.CONTENT = {
     "new child checklist",
     "parental leave and benefits",
     "baby born update dependents",
-    "adopted a child"
+    "adopted a child",
+    "having a baby what do i do",
+    "baby born yesterday",
+    "maternity what to update",
+    "new child checklist",
+    "adopted a child",
+    "birth of child benefits",
+    "add baby",
+    "paternity leave and benefits",
+    "newborn insurance deadline",
+    "had twins",
+    "new dependent baby",
+    "baby on the way",
+    "child born",
+    "after having a baby"
    ]
   },
   "life_move": {
@@ -708,7 +988,21 @@ window.CONTENT = {
     "new address on paycheck",
     "moving out of state taxes",
     "address change form",
-    "moving across the river to nj"
+    "moving across the river to nj",
+    "moving next month",
+    "new address",
+    "change address on paycheck",
+    "moved to a new house",
+    "update my mailing address",
+    "relocating to another state",
+    "moved out of state",
+    "address change",
+    "i moved",
+    "new home address",
+    "moving to new york",
+    "change of address form",
+    "update residence",
+    "moved apartments"
    ]
   },
   "onboarding_tasks": {
@@ -734,7 +1028,21 @@ window.CONTENT = {
     "onboarding tasks overdue",
     "first week to do list",
     "complete new hire forms",
-    "i-9 documents"
+    "i-9 documents",
+    "what forms do i need to fill",
+    "new employee tasks",
+    "finish my onboarding",
+    "i9 documents",
+    "first week paperwork",
+    "policy acknowledgment",
+    "what is left to complete",
+    "new hire forms",
+    "onboarding not done",
+    "complete my profile",
+    "start date paperwork",
+    "new hire w4",
+    "onboarding steps",
+    "documents for new job"
    ]
   },
   "direct_deposit_setup": {
@@ -760,7 +1068,21 @@ window.CONTENT = {
     "where do i enter my bank info",
     "get paid electronically",
     "pay card or direct deposit",
-    "direct deposit not set up"
+    "direct deposit not set up",
+    "set up my bank for pay",
+    "direct deposit form",
+    "how to get paid to my bank",
+    "i got a paper check",
+    "enter my bank account",
+    "start direct deposit",
+    "paycard or direct deposit",
+    "first paycheck direct deposit",
+    "add direct deposit",
+    "no direct deposit yet",
+    "get my pay deposited",
+    "routing number for pay",
+    "direct deposit setup new hire",
+    "how do i stop paper checks"
    ]
   },
   "bank_change": {
@@ -786,7 +1108,21 @@ window.CONTENT = {
     "deposit to a different account",
     "split direct deposit",
     "change routing number",
-    "when will my new bank account take effect"
+    "when will my new bank account take effect",
+    "changed my bank",
+    "new account for my paycheck",
+    "update direct deposit",
+    "switching banks",
+    "closed my bank account",
+    "deposit to new bank",
+    "change where my pay goes",
+    "split deposit between accounts",
+    "update routing number",
+    "new bank details",
+    "when will new bank take effect",
+    "my old account is closed",
+    "change account for pay",
+    "bank change"
    ]
   }
  }

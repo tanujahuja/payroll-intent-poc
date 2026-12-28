@@ -135,6 +135,7 @@ emp.to_csv(OUT / "employees.csv", index=False)
 
 # ---------------- events in each person's life ----------------
 life, banks, onboard, enroll, expenses = [], [], [], [], []
+rng2 = np.random.default_rng(77)
 for _, e in emp.iterrows():
     eid, hire = e.employee_id, e.hire_date
     # Life events: per year, marriage 3%, birth or adoption 4%, move 4%
@@ -147,10 +148,19 @@ for _, e in emp.iterrows():
                 to_state = e.home_state
                 if kind == "Move" and rng.random() < 0.35:
                     to_state = rng.choice([s for s in ("OH", "PA", "NJ") if s != e.home_state])
+                    if rng2.random() < 0.25:
+                        to_state = rng2.choice(["NY", "DE"])
                 r = rng.random()
                 upd = d + timedelta(days=int(rng.integers(2, 30))) if r < 0.55 else (d + timedelta(days=int(rng.integers(31, 90))) if r < 0.75 else None)
                 life.append(dict(employee_id=eid, event_type=kind, event_date=d, new_state=to_state if kind == "Move" else "",
                                  records_updated_date=upd))
+    # Dependent leaving coverage (divorce, a child ageing out): about 2% a year. Separate random stream,
+    # so the rest of the hospital stays exactly as before.
+    for yr in (2025, 2026):
+        if e.worker_type == "Employee" and rng2.random() < 0.02 and hire < date(yr, 12, 1):
+            d = rand_date(max(date(yr, 1, 1), hire), date(yr, 12, 15))
+            upd = d + timedelta(days=int(rng2.integers(2, 40))) if rng2.random() < 0.6 else None
+            life.append(dict(employee_id=eid, event_type="Dependent removed", event_date=d, new_state="", records_updated_date=upd))
     # Bank changes: about 4% a year
     for yr in (2025, 2026):
         if rng.random() < 0.04 and hire < date(yr, 12, 1):

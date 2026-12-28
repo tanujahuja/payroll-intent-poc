@@ -21,6 +21,7 @@ RECORD_COLS = [
     "enrollment_incomplete", "enrollment_stalled_retirement", "life_event_days_ago", "dependent_update_pending",
     "moved_recently", "moved_to_other_state", "life_event_marriage", "life_event_child", "onboarding_tasks_open",
     "direct_deposit_missing", "bank_change_recent", "pto_over_carryover", "expense_oldest_pending_days",
+    "life_event_removed", "tax_setup_pending",
 ] + [f"site_ticket_trend_{d}" for d in ["pay", "tax", "benefits", "retirement", "time", "leave", "life", "onboarding"]]
 
 emp = pd.read_csv(D / "employees.csv").set_index("employee_id")
