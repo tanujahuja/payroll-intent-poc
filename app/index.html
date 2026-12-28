@@ -379,6 +379,16 @@ p{margin:0}
 .kv code{font:12px ui-monospace,Menlo,Consolas,monospace;color:#bfe3f2}
 .know h3{font-size:13px;color:var(--logsoft);font-weight:600;margin:16px 0 6px}
 .know h3:first-child{margin-top:0}
+.life .lead{font-size:13px;color:var(--logsoft);margin:0 0 10px}
+.life .now{font-size:17px;color:#fff;font-weight:600;margin:0 0 8px}
+.life .row{display:flex;flex-wrap:wrap;gap:6px}
+.life .ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.life .mv{grid-column:1/-1}
+.life .ev button,.life .row button{text-align:left}
+.life select{background:#13263a;color:#fff;border:1px solid var(--logline);border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;min-height:36px}
+.life .mv{display:flex;gap:6px}
+.life .hist{list-style:none;margin:0;padding:0;font-size:13px;color:var(--logink)}
+.life .hist li{padding:4px 0;border-bottom:1px solid var(--logline)}
 .facts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .facts li{font-size:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 10px;border-radius:8px;background:#13263a}
 .facts small{font-size:11.5px;color:var(--logsoft);white-space:nowrap}
@@ -400,9 +410,10 @@ p{margin:0}
     <h2>Behind the scenes</h2>
     <p class="sub">What the platform sees and decides. Employees never see this panel.</p>
     <div class="who"><div><b id="sWho"></b><span id="sWhen"></span></div><div class="acts"><button class="sbtn" id="switchBtn">Switch employee</button><button class="sbtn" id="resetBtn">Start over</button></div></div>
-    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="log" id="tabLog">Live log</button><button role="tab" aria-selected="false" data-tab="know" id="tabKnow">What it knows</button></div>
+    <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="log" id="tabLog">Live log</button><button role="tab" aria-selected="false" data-tab="know" id="tabKnow">What it knows</button><button role="tab" aria-selected="false" data-tab="life" id="tabLife">Life happens</button></div>
     <div id="pLog" role="tabpanel"><ol class="log" id="log"></ol></div>
     <div id="pKnow" role="tabpanel" class="know" hidden></div>
+    <div id="pLife" role="tabpanel" class="know life" hidden></div>
   </div>
 </aside>
 </div>
@@ -476,10 +487,14 @@ const KEY = "halden-demo-session-v1";
 let S = null;
 function save() { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function loadSaved() { try { return JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
-const person = () => P.people[S.pid];
+const person = () => { const p = P.people[S.pid], mv = (S && S.events || []).filter((e) => e.type === "move").pop(); return mv ? Object.assign({}, p, { home_state: mv.state }) : p; };
 
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const today = () => addDays(S.date, S.offset || 0);
+// Halden pays every other Friday, starting Jan 3, 2025
+function nextPayday(date) { const k = Math.max(0, Math.ceil(dayDiff(date, "2025-01-03") / 14)); return addDays("2025-01-03", k * 14); }
 function calendar(date) {
-  const next = P.paydays.find((p) => p >= date);
+  const next = nextPayday(date);
   const r = {};
   r.days_to_payday = next ? dayDiff(next, date) : 14;
   r.payday_this_week = r.days_to_payday <= 6 ? 1 : 0;
@@ -497,11 +512,49 @@ function records() {
   const delta = dayDiff(weekEnd, S.date);
   if (base.life_event_days_ago) base.life_event_days_ago = Math.max(0, base.life_event_days_ago - delta);
   if (base.expense_oldest_pending_days) base.expense_oldest_pending_days = Math.max(0, base.expense_oldest_pending_days - delta);
-  return Object.assign(base, calendar(S.date));
+  return applyLife(Object.assign(base, calendar(today())));
+}
+// ---------- life happens: changes to HR records, in order, aged by the movable clock ----------
+const LIFE = {
+  marriage: { label: "Get married", rec: "Marriage recorded in HR", reopen: ["dependent_change", "life_marriage", "w4_update"] },
+  child: { label: "Have or adopt a child", rec: "New child recorded in HR", reopen: ["dependent_change", "life_child", "w4_update"] },
+  remove_dep: { label: "Remove a dependent", rec: "A dependent is leaving coverage (divorce or ageing out)", reopen: ["dependent_change"] },
+  move: { label: "Move home", rec: "New home address recorded in HR", reopen: ["life_move", "multistate_tax", "w4_update"] },
+  bank: { label: "Change bank account", rec: "New bank account on file in payroll", reopen: ["bank_change"] },
+  punch: { label: "Forget to clock out", rec: "Timesheet shows a shift with no clock-out", reopen: ["missed_punch"] },
+  expense: { label: "Pay for something work-related", rec: "An expense was started and not submitted", reopen: ["expense_claim"] },
+  overtime: { label: "Pick up an extra 12-hour shift", rec: "12 extra hours on this week's timesheet", reopen: ["overtime_rules"] },
+};
+// finishing a tool fixes the record behind it
+const CLEARS = { dependent_change: ["dependent_update_pending"], missed_punch: ["missed_punches_open"], expense_claim: ["expense_oldest_pending_days"],
+  direct_deposit_setup: ["direct_deposit_missing"], onboarding_tasks: ["onboarding_tasks_open"], enrollment_choice: ["enrollment_incomplete", "enrollment_stalled_retirement"],
+  k401_roth_vs_trad: ["enrollment_stalled_retirement"], pto_carryover: ["pto_over_carryover"], life_move: ["moved_recently"] };
+function applyLife(r) {
+  const off = S.offset || 0, p = P.people[S.pid];
+  if (off) {
+    if (r.life_event_days_ago) r.life_event_days_ago += off;
+    if (r.expense_oldest_pending_days) r.expense_oldest_pending_days += off;
+    if (off >= 7) { r.new_statement_this_week = 0; r.bank_change_recent = 0; r.moved_recently = r.moved_recently && off < 21 ? 1 : 0; }
+  }
+  for (const ev of S.events || []) {
+    const age = off - ev.day;
+    if (ev.type === "clear") { (CLEARS[ev.k] || []).forEach((f) => { r[f] = 0; }); continue; }
+    if (ev.type === "marriage" || ev.type === "child" || ev.type === "remove_dep") {
+      r.life_event_days_ago = age; r.life_event_marriage = ev.type === "marriage" ? 1 : 0; r.life_event_child = ev.type === "child" ? 1 : 0; r.dependent_update_pending = 1;
+    }
+    if (ev.type === "move") { r.moved_recently = age <= 21 ? 1 : 0; r.moved_to_other_state = ev.state !== ev.from ? 1 : 0; r.lives_other_state = ev.state !== p.work_state ? 1 : 0; }
+    if (ev.type === "bank") { r.bank_change_recent = age < 7 ? 1 : 0; r.direct_deposit_missing = 0; }
+    if (ev.type === "punch") r.missed_punches_open = (r.missed_punches_open || 0) + 1;
+    if (ev.type === "expense") r.expense_oldest_pending_days = Math.max(r.expense_oldest_pending_days || 0, age);
+    if (ev.type === "overtime" && age < 7) r.overtime_hours = (r.overtime_hours || 0) + 12;
+  }
+  // the 30-day life-event window closes
+  if (r.dependent_update_pending && r.life_event_days_ago > 30) r.dependent_update_pending = 0;
+  return r;
 }
 function newSession(pid, date) {
   S = { pid, date, clock: START_CLOCK[pid], log: [], visits: {}, abandoned: {}, searches: [], articles: [], tools: [], feedback: [], asks: 0, openTool: null,
-        textSum: {}, dismissed: [], seen: [], sig: "", chat: [], tickets: [] };
+        textSum: {}, dismissed: [], seen: [], sig: "", chat: [], tickets: [], offset: 0, events: [] };
   const p = person(), r = records();
   const notable = facts(r).filter((f) => f.hot).length;
   log("rec", "Records", `Signed in as ${p.name.replace(/\.$/, "")}. Loaded records from HR, payroll, time and benefits for ${fmtD(date)}.`,
@@ -547,12 +600,13 @@ function facts(r) {
   if (r.bank_change_recent) add("Bank account changed this week", "Payroll", true);
   if (r.pto_over_carryover) add("More than 40 PTO hours; extra hours expire December 31", "Leave", true);
   if (r.expense_oldest_pending_days) add(`An expense has waited ${r.expense_oldest_pending_days} days to be submitted (60-day limit)`, "Expenses", r.expense_oldest_pending_days > 40);
-  if (r.moved_recently) add("Moved home in the last 3 weeks", "HR", true);
+  if (r.moved_recently) add(r.moved_to_other_state ? `Moved to ${p.home_state} in the last 3 weeks` : "Moved home in the last 3 weeks", "HR", true);
+  if (r.lives_other_state && r.moved_to_other_state) add(`Now lives in ${p.home_state}, works in ${p.work_state}`, "Tax", true);
   return out;
 }
 function drawKnow() {
   const p = person(), r = records(), f = facts(r);
-  const tenure = dayDiff(S.date, p.hire_date);
+  const tenure = dayDiff(today(), p.hire_date);
   const prof = [`${p.title}, ${p.shift.toLowerCase()} shift · ${p.city}, ${p.work_state}`,
     p.home_state !== p.work_state ? `Lives in ${p.home_state}, works in ${p.work_state}` : null,
     p.worker_type === "Contractor" ? "Contractor: benefits come through their agency" : null,
@@ -570,7 +624,7 @@ function drawKnow() {
     <div class="pbars">${pr.needs.slice(0, 4).map((n) => `<div class="pbar"><span>${esc(ARTS[n.id].title)}</span><span>${Math.round(n.p * 100)}%</span><span class="tr"><i class="${n.p >= bar ? "on" : ""}" style="width:${(n.p * 100).toFixed(1)}%"></i><em title="Suggestion bar: 50%"></em></span></div>`).join("")}</div>
     <p class="inputs">Chance of no need at all: <b>${Math.round(pr.pNone * 100)}%</b>. The white line is the 50% bar for suggesting something.</p>
     <h3>Profile · HR</h3><ul class="facts">${prof.map((x) => `<li><span>${esc(x)}</span></li>`).join("")}</ul>
-    <h3>On file for ${esc(fmtD(S.date, { month: "long", day: "numeric" }))}</h3>
+    <h3>On file for ${esc(fmtD(today(), { month: "long", day: "numeric" }))}</h3>
     <ul class="facts">${f.length ? f.map((x) => `<li class="${x.hot ? "hot" : ""}"><span>${esc(x.text)}</span><small>${esc(x.src)}</small></li>`).join("") : `<li><span>Nothing unusual on file</span></li>`}</ul>
     <h3>Calendar</h3><ul class="facts">${cal.map((x) => `<li><span>${esc(x)}</span><small>Rules</small></li>`).join("")}</ul>
     <h3>This session</h3>
@@ -581,9 +635,58 @@ function drawKnow() {
 document.querySelector(".tabs").addEventListener("click", (e) => {
   const b = e.target.closest("[data-tab]"); if (!b) return;
   document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-  $("pLog").hidden = b.dataset.tab !== "log"; $("pKnow").hidden = b.dataset.tab !== "know";
+  $("pLog").hidden = b.dataset.tab !== "log"; $("pKnow").hidden = b.dataset.tab !== "know"; $("pLife").hidden = b.dataset.tab !== "life";
 });
 
+
+// ---------- life happens: the tester changes records and moves time ----------
+function drawDates() {
+  const p = person(), h = Math.floor(S.clock / 60);
+  $("hello").textContent = `Good ${h < 12 ? "morning" : h < 17 ? "afternoon" : "evening"}, ${p.first} · ${fmtD(today())}`;
+  $("sWhen").textContent = fmtD(today(), { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+}
+const STATES = { OH: "Ohio", PA: "Pennsylvania", NJ: "New Jersey", NY: "New York", DE: "Delaware" };
+function drawLife() {
+  const p = person(), r = records(), np = nextPayday(today());
+  const hist = (S.events || []).filter((e) => e.type !== "clear");
+  $("pLife").innerHTML = `
+    <p class="lead">Change ${esc(p.first)}'s situation the way life would. Each change lands in HR or payroll records, and the platform reacts on its own.</p>
+    <h3>Today</h3>
+    <p class="now">${esc(fmtD(today(), { weekday: "long", month: "long", day: "numeric", year: "numeric" }))}</p>
+    <div class="row"><button class="sbtn" data-life="time" data-n="1">+1 day</button><button class="sbtn" data-life="time" data-n="7">+1 week</button><button class="sbtn" data-life="time" data-n="${Math.max(1, dayDiff(np, today()) || 14)}">Next payday</button></div>
+    <h3>Something happens</h3>
+    <div class="ev">${["marriage", "child", "remove_dep", "bank", "punch", "expense", "overtime"].map((k) => `<button class="sbtn" data-life="${k}">${esc(LIFE[k].label)}</button>`).join("")}
+      <div class="mv"><select id="lifeState" aria-label="New home state">${Object.entries(STATES).map(([c, n]) => `<option value="${c}" ${c === p.home_state ? "selected" : ""}>${n}</option>`).join("")}</select><button class="sbtn" data-life="move">${esc(LIFE.move.label)}</button></div></div>
+    <h3>What has happened this session</h3>
+    <ul class="hist">${hist.length ? hist.map((e) => `<li>${esc(fmtD(addDays(S.date, e.day), { month: "short", day: "numeric" }))} · ${esc(e.type === "move" ? `Moved to ${STATES[e.state]}` : LIFE[e.type].label)}</li>`).join("") : "<li>Nothing yet</li>"}</ul>`;
+}
+$("pLife").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-life]"); if (!b) return;
+  const t = b.dataset.life;
+  if (t === "time") { moveTime(+b.dataset.n); return; }
+  const ev = { type: t, day: S.offset || 0 };
+  if (t === "move") { ev.state = $("lifeState").value; ev.from = person().home_state; if (ev.state === ev.from) { toast(`Already lives in ${STATES[ev.state]}. Pick another state.`); return; } }
+  S.events.push(ev);
+  // a new event re-opens related needs that were resolved or dismissed earlier
+  (LIFE[t].reopen || []).forEach((k) => { S.resolved = (S.resolved || []).filter((x) => x !== k); S.dismissed = S.dismissed.filter((x) => x !== k); S.seen = S.seen.filter((x) => x !== k); });
+  const r = records();
+  const what = t === "move" ? `${LIFE.move.rec}: ${STATES[ev.from] || ev.from} → ${STATES[ev.state]}${ev.state !== P.people[S.pid].work_state ? `, works in ${STATES[P.people[S.pid].work_state] || P.people[S.pid].work_state}` : ""}` : LIFE[t].rec;
+  log("rec", "Records", `${what}.`, [["Changed in", t === "bank" || t === "punch" || t === "overtime" ? "Payroll and time" : t === "expense" ? "Expenses" : "HR"],
+    ["Model inputs now", facts(r).filter((f) => f.hot).map((f) => f.text).slice(0, 4).join(" · ") || "no flags"], ["Source", "Systems of record (simulated by the tester)"], ["Layer", "Context"]]);
+  drawLife(); think("record");
+});
+function moveTime(n) {
+  const before = S.offset || 0, dow = (parseD(S.date).getDay() + 6) % 7;   // weeks start on Monday
+  S.offset = before + n;
+  const newWeek = Math.floor((dow + before) / 7) !== Math.floor((dow + S.offset) / 7);
+  if (newWeek) { S.visits = {}; S.abandoned = {}; S.searches = []; S.textSum = {}; S.ignored = []; }
+  const r = records();
+  log("rec", "Records", `Time moved forward ${n === 1 ? "a day" : `${n} days`}, to ${fmtD(today())}.`, [
+    ["Calendar now", `${r.days_to_payday === 0 ? "payday today" : `payday in ${r.days_to_payday} days`}${r.open_enrollment_days_left ? `, open enrollment closes in ${r.open_enrollment_days_left} days` : ""}${r.w2_season ? ", tax-form season" : ""}`],
+    ["This-week behavior", newWeek ? "a new week started, so page views and searches reset; records carry over" : "same week, so page views and searches still count"],
+    ["Layer", "Context"]]);
+  drawDates(); drawLife(); think("time");
+}
 
 // ---------- model inputs: records + calendar + this session ----------
 function inputs() {
@@ -619,7 +722,7 @@ function rules(r) {
   const p = person(), out = [];
   if (r.enrollment_incomplete && r.open_enrollment_days_left > 0) out.push({ k: "enrollment_choice", rule: "R1 Open enrollment", urgent: r.open_enrollment_days_left <= 5 });
   if (r.enrollment_stalled_retirement && r.open_enrollment_days_left > 0) out.push({ k: "k401_roth_vs_trad", rule: "R1 Open enrollment", urgent: false });
-  if (r.dependent_update_pending) out.push({ k: "dependent_change", rule: "R2 Life event window", urgent: 30 - r.life_event_days_ago <= 10 });
+  if (r.dependent_update_pending && r.life_event_days_ago <= 30) out.push({ k: "dependent_change", rule: "R2 Life event window", urgent: 30 - r.life_event_days_ago <= 10 });
   if (r.missed_punches_open) out.push({ k: "missed_punch", rule: "R3 Timesheet cutoff", urgent: true });
   if (r.bank_change_recent) out.push({ k: "bank_change", rule: "R4 Bank change timing", urgent: true });
   if (r.direct_deposit_missing) out.push({ k: "direct_deposit_setup", rule: "R8 New hire paperwork", urgent: true });
@@ -641,7 +744,7 @@ function copy(k, r) {
     multistate_tax: ["Working across state lines?", p.home_state !== p.work_state ? `You live in ${p.home_state} and work in ${p.work_state}. Check both states are set up right.` : "Make sure your work location and tax setup match.", "Check my tax setup"],
     enrollment_choice: [`Open enrollment closes in ${r.open_enrollment_days_left} days`, "You haven't picked next year's plans yet. Compare costs side by side.", "Compare plans"],
     benefits_eligibility: ["What can you enroll in?", p.worker_type === "Contractor" ? "As a contractor, your benefits come through your agency. Here's what applies to you." : "See which plans you can join and when coverage starts.", "See my eligibility"],
-    dependent_change: [r.life_event_marriage ? `${daysLeft} days left to add your spouse` : "Adding a dependent?", "Life events let you change coverage within 30 days. It takes about 5 minutes.", "Add a dependent"],
+    dependent_change: [r.dependent_update_pending ? (r.life_event_marriage ? `${daysLeft} days left to add your spouse` : r.life_event_child ? `${daysLeft} days left to add your child` : `${daysLeft} days left to update your coverage`) : "Adding a dependent?", "Life events let you change coverage within 30 days. It takes about 5 minutes.", "Add a dependent"],
     k401_roth_vs_trad: ["Roth or traditional?", "See what each choice means for every paycheck. Halden's match applies to both.", "Compare on my pay"],
     k401_change: ["Changing your 401(k)?", "Set a new percentage and see your take-home pay before you save.", "Change contribution"],
     k401_match_vesting: ["How much of the match is yours?", "See this year's match and your vested percentage.", "See my vesting"],
@@ -656,7 +759,7 @@ function copy(k, r) {
     life_move: ["Moved recently?", "Update your address so the right state taxes apply.", "Update address"],
     onboarding_tasks: [`${r.onboarding_tasks_open || "A few"} setup tasks left`, "Finish them to keep your first weeks smooth.", "See my checklist"],
     direct_deposit_setup: ["Get paid by direct deposit", r.days_to_payday === 0 ? "Today's pay is a paper check. Set up direct deposit now for your next payday." : "Without it, your pay arrives as a paper check. It takes 2 minutes.", "Set up direct deposit"],
-    bank_change: ["Changed banks?", "See which paycheck goes to your new account.", "Check my deposit"],
+    bank_change: ["Changed banks?", r.bank_change_recent ? (r.days_to_payday <= 2 ? `Payroll for ${r.days_to_payday === 0 ? "today" : "this Friday"} is already locked, so this paycheck still goes to your old account. Keep it open until then.` : "Your next paycheck goes to the new account. Check the details before payroll locks two days before payday.") : "See which paycheck goes to your new account.", "Check my deposit"],
   };
   return C[k];
 }
@@ -761,10 +864,8 @@ function enter() {
   $("avatar").textContent = initials(p.name);
   $("avatar").dataset.tip = `${p.name} · ${p.title} · ${p.city}, ${p.work_state}`;
   const h = Math.floor(S.clock / 60);
-  $("hello").textContent = `Good ${h < 12 ? "morning" : h < 17 ? "afternoon" : "evening"}, ${p.first} · ${fmtD(S.date)}`;
   $("sWho").textContent = `${p.name} · ${p.story}`;
-  $("sWhen").textContent = fmtD(S.date, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-  drawLog(); drawKnow(); go("home");
+  drawDates(); drawLog(); drawKnow(); drawLife(); go("home");
   think(); $("msgs").innerHTML = ""; S.chat.forEach((m) => addMsg(m.who, m.html, false));
 }
 
@@ -880,7 +981,7 @@ const T = {
     steps: 3,
     cta: (st) => st < 2 ? "Next" : "Send to HR",
     render(st) {
-      const r = records(), ev = new Date(parseD(S.date) - (r.life_event_days_ago || 0) * 864e5);
+      const r = records(), ev = new Date(parseD(today()) - (r.life_event_days_ago || 0) * 864e5);
       const evs = `${ev.getFullYear()}-${String(ev.getMonth() + 1).padStart(2, "0")}-${String(ev.getDate()).padStart(2, "0")}`;
       const left = Math.max(0, 30 - (r.life_event_days_ago || 0));
       if (st === 0) return `<p class="tlede">${r.life_event_marriage ? `You have <b>${left} days left</b> in your 30-day window.` : "Add someone after a marriage, birth or adoption."}</p>
@@ -924,7 +1025,7 @@ const T = {
   missed_punch: {
     cta: "Send to my manager",
     render() {
-      const d = new Date(parseD(S.date) - 5 * 864e5), day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+      const d = new Date(parseD(today()) - 2 * 864e5), day = d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
       const night = person().shift === "Night";
       return `<p class="tlede">One shift is missing a clock-out.</p><table class="cmp"><tbody><tr class="chg"><td>${day}</td><td>In ${night ? "6:52 PM" : "6:58 AM"}</td><td>Out <b>missing</b></td></tr></tbody></table>
         <label class="fld"><span>When did you clock out?</span><input id="t_time" type="time" value="${night ? "07:15" : "15:20"}"></label>
@@ -1006,6 +1107,7 @@ $("tmDone").addEventListener("click", () => {
   const kv = t.done();
   $("toolModal").classList.remove("open");
   S.openTool = null; S.resolved = S.resolved || []; S.resolved.push(k);
+  if (CLEARS[k]) S.events.push({ type: "clear", k, day: S.offset || 0 });
   toast(`${ARTS[k].tool}: done`);
   log("out", "Outcome", `Finished ${ARTS[k].tool.toLowerCase()}. Resolved without a ticket.`, [...kv, ["Recorded as", "self-service resolution, the primary success metric"], ["Layer", "Measure"]]);
   think();
