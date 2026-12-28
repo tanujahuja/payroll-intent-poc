@@ -278,6 +278,12 @@ p{margin:0}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}}
 .rec .why{font-size:12px;font-weight:600;color:var(--brand);display:flex;gap:6px;align-items:center}
 .rec .why.dl{color:#b4441f}
+.rec.pred{border-color:#b9d8e3}
+.rec .spark{font-style:normal;color:#2f8fb3}
+.rec .wy{margin-top:8px;font-size:12.5px;color:var(--ink2)}
+.rec .wy summary{cursor:pointer;color:var(--brand);list-style:none}
+.rec .wy summary::-webkit-details-marker{display:none}
+.rec .wy p{margin-top:4px;font-size:12.5px}
 .rec b{display:block;font-size:15px;margin:3px 22px 2px 0;line-height:1.3}
 .rec p{font-size:13.5px;color:var(--ink2);line-height:1.4}
 .rec .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -379,6 +385,17 @@ p{margin:0}
 .kv code{font:12px ui-monospace,Menlo,Consolas,monospace;color:#bfe3f2}
 .know h3{font-size:13px;color:var(--logsoft);font-weight:600;margin:16px 0 6px}
 .know h3:first-child{margin-top:0}
+.watch{background:#13263a;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.watch .wh{display:flex;justify-content:space-between;font-size:13px;color:var(--logsoft);margin-bottom:6px}
+.watch .wh b{color:#fff;font-weight:600}
+.watch ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.watch li{display:grid;grid-template-columns:minmax(0,1fr) auto 64px;gap:8px;align-items:center;font-size:13px;color:var(--logink)}
+.watch .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.watch .st{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#1e3550;color:var(--logsoft)}
+.watch .st.watching{background:#23405e;color:#cfe3f2}.watch .st.likely{background:#5a4a1e;color:#ffe2a8}.watch .st.acting{background:#1f5a44;color:#b8f0d6}.watch .st.dl{background:#5a2a1e;color:#ffc7b0}
+.watch .pv{text-align:right;font-variant-numeric:tabular-nums}
+.watch em{font-style:normal;font-size:11.5px}.watch em.up{color:#8fe0b8}.watch em.dn{color:#ff9f8a}
+.watch .lr{font-size:12px;color:var(--logsoft);margin:6px 0 0}
 .life .lead{font-size:13px;color:var(--logsoft);margin:0 0 10px}
 .life .now{font-size:17px;color:#fff;font-weight:600;margin:0 0 8px}
 .life .row{display:flex;flex-wrap:wrap;gap:6px}
@@ -410,6 +427,7 @@ p{margin:0}
     <h2>Behind the scenes</h2>
     <p class="sub">What the platform sees and decides. Employees never see this panel.</p>
     <div class="who"><div><b id="sWho"></b><span id="sWhen"></span></div><div class="acts"><button class="sbtn" id="switchBtn">Switch employee</button><button class="sbtn" id="resetBtn">Start over</button></div></div>
+    <div id="watch" class="watch" aria-live="polite"></div>
     <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="log" id="tabLog">Live log</button><button role="tab" aria-selected="false" data-tab="know" id="tabKnow">What it knows</button><button role="tab" aria-selected="false" data-tab="life" id="tabLife">Life happens</button></div>
     <div id="pLog" role="tabpanel"><ol class="log" id="log"></ol></div>
     <div id="pKnow" role="tabpanel" class="know" hidden></div>
@@ -524,6 +542,7 @@ const LIFE = {
   punch: { label: "Forget to clock out", rec: "Timesheet shows a shift with no clock-out", reopen: ["missed_punch"] },
   expense: { label: "Pay for something work-related", rec: "An expense was started and not submitted", reopen: ["expense_claim"] },
   overtime: { label: "Pick up an extra 12-hour shift", rec: "12 extra hours on this week's timesheet", reopen: ["overtime_rules"] },
+  bonus: { label: "Get a $5,000 bonus next payday", rec: "A $5,000 bonus is scheduled in payroll for the next payday", reopen: ["multistate_tax", "w4_update"] },
 };
 // finishing a tool fixes the record behind it
 const CLEARS = { dependent_change: ["dependent_update_pending"], missed_punch: ["missed_punches_open"], expense_claim: ["expense_oldest_pending_days"],
@@ -565,10 +584,45 @@ function newSession(pid, date) {
   save();
 }
 
+// ---------- prediction with in-session learning ----------
+// The trained model is fixed; what this person does in the session adjusts it on top.
+// A dismissal halves that need's weight for the rest of the session.
+function predictNow(v) {
+  const pr = Engine.predict(v || inputs()), adj = S.adjust || {};
+  if (!Object.keys(adj).length) return pr;
+  const needs = pr.needs.map((n) => ({ ...n, p: n.p * (adj[n.id] || 1) }));
+  const tot = pr.pNone + needs.reduce((a, n) => a + n.p, 0);
+  return { pNone: pr.pNone / tot, needs: needs.map((n) => ({ ...n, p: n.p / tot })).sort((a, b) => b.p - a.p) };
+}
+// plain-language reasons, for the employee's "Why am I seeing this?"
+const REASON = {
+  differential_hours_unpaid: "night hours on your latest check", net_pay_change_pct: "the change in your latest paycheck", new_statement_this_week: "a new pay statement this week",
+  overtime_hours: "the overtime you worked", missed_punches_open: "a shift without a clock-out", enrollment_incomplete: "open enrollment you haven't finished",
+  enrollment_stalled_retirement: "the retirement step you haven't finished", life_event_days_ago: "your recent life event", dependent_update_pending: "coverage that hasn't been updated yet",
+  life_event_marriage: "your marriage", life_event_child: "your new child", life_event_removed: "a dependent leaving your coverage", moved_recently: "your recent move",
+  moved_to_other_state: "your move to another state", tax_setup_pending: "your state tax setup", lives_other_state: "where you live and work",
+  onboarding_tasks_open: "your open setup tasks", direct_deposit_missing: "no direct deposit on file", bank_change_recent: "your new bank account",
+  pto_over_carryover: "your time-off balance", expense_oldest_pending_days: "an expense not yet submitted", searches: "what you searched for",
+  days_to_payday: "payday coming up", payday_this_week: "payday this week", open_enrollment_days_left: "the enrollment deadline", december: "year end", w2_season: "tax season",
+};
+function reasonText(f) {
+  if (f.startsWith("visits_")) return `looking at ${DOM[f.slice(7)].label}`;
+  if (f.startsWith("abandoned_")) return `a ${DOM[f.slice(10)].label.toLowerCase()} task you started`;
+  if (f.startsWith("search_text_")) return "what you searched for";
+  return REASON[f] || null;
+}
+function reasonsFor(k, v) {
+  const out = [];
+  for (const d of Engine.drivers(v, k)) { const t = reasonText(d.f); if (t && !out.includes(t)) out.push(t); }
+  return out.slice(0, 3);
+}
+const STATE = (p) => p >= 0.5 ? ["acting", "Acting"] : p >= 0.3 ? ["likely", "Likely"] : p >= 0.1 ? ["watching", "Watching"] : ["quiet", "Quiet"];
+
 // ---------- the log ----------
 function tick() { S.clock += 1 + Math.floor(Math.random() * 2); return clockStr(S.clock); }
 function log(kind, tag, text, kv) {
   S.log.unshift({ t: tick(), kind, tag, text, kv });
+  if (kind !== "pred") S.cause = text.replace(/\.$/, "");
   save(); drawLog(); drawKnow();
 }
 function drawLog() {
@@ -622,7 +676,7 @@ function drawKnow() {
   const visits = Object.values(S.visits).reduce((a, b) => a + b, 0), ab = Object.values(S.abandoned).reduce((a, b) => a + b, 0);
   const fromRecords = Object.entries(r).filter(([k, v]) => v && !k.startsWith("site_")).length;
   const fromSession = Object.keys(S.visits).length + Object.keys(S.abandoned).length + (S.searches.length ? 1 : 0) + Object.keys(S.textSum).length;
-  const pr = Engine.predict(inputs()), bar = Engine.threshold();
+  const pr = predictNow(), bar = Engine.threshold();
   $("pKnow").innerHTML = `
     <h3>What it predicts right now</h3>
     <div class="pbars">${pr.needs.slice(0, 4).map((n) => `<div class="pbar"><span>${esc(ARTS[n.id].title)}</span><span>${Math.round(n.p * 100)}%</span><span class="tr"><i class="${n.p >= bar ? "on" : ""}" style="width:${(n.p * 100).toFixed(1)}%"></i><em title="Suggestion bar: 50%"></em></span></div>`).join("")}</div>
@@ -659,7 +713,7 @@ function drawLife() {
     <p class="now">${esc(fmtD(today(), { weekday: "long", month: "long", day: "numeric", year: "numeric" }))}</p>
     <div class="row"><button class="sbtn" data-life="time" data-n="1">+1 day</button><button class="sbtn" data-life="time" data-n="7">+1 week</button><button class="sbtn" data-life="time" data-n="${Math.max(1, dayDiff(np, today()) || 14)}">Next payday</button></div>
     <h3>Something happens</h3>
-    <div class="ev">${["marriage", "child", "remove_dep", "bank", "punch", "expense", "overtime"].map((k) => `<button class="sbtn" data-life="${k}">${esc(LIFE[k].label)}</button>`).join("")}
+    <div class="ev">${["marriage", "child", "remove_dep", "bank", "punch", "expense", "overtime", "bonus"].map((k) => `<button class="sbtn" data-life="${k}">${esc(LIFE[k].label)}</button>`).join("")}
       <div class="mv"><select id="lifeState" aria-label="New home state">${Object.entries(STATES).map(([c, n]) => `<option value="${c}" ${c === p.home_state ? "selected" : ""}>${n}</option>`).join("")}</select><button class="sbtn" data-life="move">${esc(LIFE.move.label)}</button></div></div>
     <h3>What has happened this session</h3>
     <ul class="hist">${hist.length ? hist.map((e) => `<li>${esc(fmtD(addDays(S.date, e.day), { month: "short", day: "numeric" }))} · ${esc(e.type === "move" ? `Moved to ${STATES[e.state]}` : LIFE[e.type].label)}</li>`).join("") : "<li>Nothing yet</li>"}</ul>`;
@@ -669,6 +723,7 @@ $("pLife").addEventListener("click", (e) => {
   const t = b.dataset.life;
   if (t === "time") { moveTime(+b.dataset.n); return; }
   const ev = { type: t, day: S.offset || 0 };
+  if (t === "bonus") ev.amount = 5000;
   if (t === "move") { ev.state = $("lifeState").value; ev.from = person().home_state; if (ev.state === ev.from) { toast(`Already lives in ${STATES[ev.state]}. Pick another state.`); return; } }
   S.events.push(ev);
   // a new event re-opens related needs that were resolved or dismissed earlier
@@ -677,11 +732,27 @@ $("pLife").addEventListener("click", (e) => {
   const what = t === "move" ? `${LIFE.move.rec}: ${STATES[ev.from] || ev.from} → ${STATES[ev.state]}${ev.state !== P.people[S.pid].work_state ? `, works in ${STATES[P.people[S.pid].work_state] || P.people[S.pid].work_state}` : ""}` : LIFE[t].rec;
   log("rec", "Records", `${what}.`, [["Changed in", t === "bank" || t === "punch" || t === "overtime" ? "Payroll and time" : t === "expense" ? "Expenses" : "HR"],
     ["Model inputs now", facts(r).filter((f) => f.hot).map((f) => f.text).slice(0, 4).join(" · ") || "no flags"], ["Source", "Systems of record (simulated by the tester)"], ["Layer", "Context"]]);
+  const follows = FOLLOWS[t];
+  if (follows) {
+    const pr = predictNow();
+    log("pred", "Chain", `${follows.what} usually leads to: ${follows.next.map((k) => ARTS[k].title.toLowerCase()).join(", ")}.`, [
+      ["Model, right now", follows.next.map((k) => `${ARTS[k].title} ${pct((pr.needs.find((n) => n.id === k) || { p: 0 }).p)}`).join(" · ")],
+      ["What happens next", "each follow-up surfaces when a deadline applies or when behavior makes it likely"], ["Layer", "Prediction"]]);
+  }
   drawLife(); think("record");
 });
+const FOLLOWS = {
+  marriage: { what: "A marriage", next: ["dependent_change", "w4_update", "life_marriage"] },
+  child: { what: "A new child", next: ["dependent_change", "w4_update", "life_child"] },
+  remove_dep: { what: "A dependent leaving coverage", next: ["dependent_change", "benefits_eligibility"] },
+  move: { what: "A move", next: ["multistate_tax", "life_move", "w4_update"] },
+  bank: { what: "A bank change", next: ["bank_change", "pay_change_explain"] },
+  bonus: { what: "A bonus", next: ["w4_update", "multistate_tax", "pay_change_explain"] },
+};
 function moveTime(n) {
   const before = S.offset || 0, dow = (parseD(S.date).getDay() + 6) % 7;   // weeks start on Monday
   S.offset = before + n;
+  (S.events || []).forEach((e) => { if (e.type === "bonus" && !e.paid && addDays(S.date, S.offset) > nextPayday(addDays(S.date, e.day + 3))) e.paid = true; });
   const newWeek = Math.floor((dow + before) / 7) !== Math.floor((dow + S.offset) / 7);
   if (newWeek) { S.visits = {}; S.abandoned = {}; S.searches = []; S.textSum = {}; S.ignored = []; }
   const r = records();
@@ -736,6 +807,25 @@ function rules(r) {
   return out;
 }
 
+// ---------- chains: a change in the records leads to the next thing people need ----------
+const TAX = { OH: 0.035, PA: 0.0307, NJ: 0.055, NY: 0.06, DE: 0.055 };   // illustrative state rates on supplemental pay
+// payroll locks two days before payday, so a bonus added now lands on the first payday after that
+const bonusDay = () => nextPayday(addDays(today(), 3));
+function chains(r) {
+  const p = person(), out = [], bonus = (S.events || []).filter((e) => e.type === "bonus" && !e.paid).pop();
+  if (bonus && r.tax_setup_pending) {
+    const payday = fmtD(bonusDay(), { month: "short", day: "numeric" }), old = P.people[S.pid].home_state, gross = bonus.amount;
+    const net = (st) => gross * (1 - 0.22 - 0.0765 - (TAX[st] || 0.04));
+    out.push({ k: "multistate_tax", title: `Your $${gross.toLocaleString("en-US")} bonus pays ${payday}`, because: `A bonus is scheduled and you moved to ${STATES[p.home_state]}, but your state tax setup still says ${STATES[old]}.`,
+      body: `Your tax setup still says ${STATES[old]}. Fix it before payroll locks and expect about ${money(net(p.home_state))} after taxes, not ${money(net(old))}.` });
+  }
+  if (bonus && !r.tax_setup_pending) {
+    out.push({ k: "w4_update", title: `Your $${bonus.amount.toLocaleString("en-US")} bonus pays ${fmtD(bonusDay(), { month: "short", day: "numeric" })}`, because: "A bonus is scheduled, and bonuses are withheld at a flat 22% federal rate.",
+      body: `Bonuses are withheld at a flat 22% federal rate, so expect about ${money(bonus.amount * (1 - 0.22 - 0.0765 - (TAX[p.home_state] || 0.04)))} after taxes.` });
+  }
+  return out;
+}
+
 // ---------- recommendation copy: describe the situation, not the surveillance ----------
 function copy(k, r) {
   const p = person(), daysLeft = Math.max(0, 30 - (r.life_event_days_ago || 0));
@@ -768,21 +858,28 @@ function copy(k, r) {
   return C[k];
 }
 function cardsFor(pr, r) {
-  const out = [], bar = Engine.threshold();
+  const out = [], bar = Engine.threshold(), pOf = (k) => (pr.needs.find((n) => n.id === k) || { p: 0 }).p;
   const off = [...S.dismissed, ...(S.resolved || [])];
-  for (const x of rules(r)) if (!off.includes(x.k) && !out.find((c) => c.k === x.k)) out.push({ k: x.k, src: "rule", rule: x.rule, urgent: x.urgent });
+  for (const ch of chains(r)) if (!off.includes(ch.k) && !out.find((c) => c.k === ch.k)) out.push({ ...ch, src: "chain", model: pOf(ch.k) });
+  for (const x of rules(r)) if (!off.includes(x.k) && !out.find((c) => c.k === x.k)) out.push({ k: x.k, src: "rule", rule: x.rule, urgent: x.urgent, model: pOf(x.k) });
   const top = pr.needs[0];
   if (top.p >= bar && !off.includes(top.id)) {
     const ex = out.find((c) => c.k === top.id);
-    if (ex) { ex.model = top.p; } else out.unshift({ k: top.id, src: "model", model: top.p });
+    if (ex) { ex.model = top.p; ex.both = true; } else out.unshift({ k: top.id, src: "model", model: top.p });
   }
   return out.slice(0, 3);
 }
 function cardHTML(c, r) {
   const [title, body, cta] = copy(c.k, r);
-  const why = c.src === "ticket" ? "Your ticket" : c.src === "rule" ? (c.urgent ? "Deadline" : "Coming up") : "Suggested for you";
-  return `<div class="rec" data-k="${c.k}"><span class="why ${c.src === "rule" && c.urgent ? "dl" : ""}">${esc(why)}</span><b>${esc(c.title || title)}</b><p>${esc(c.body || body)}</p>
+  const predicted = c.src === "model" || c.both;
+  const why = c.src === "ticket" ? "Your ticket" : c.src === "chain" ? "Coming up next" : predicted ? (c.src === "rule" ? "Predicted for you · deadline" : "Predicted for you") : c.urgent ? "Deadline" : "Coming up";
+  const rs = predicted ? reasonsFor(c.k, inputs()) : [];
+  const explain = c.src === "ticket" ? "" : predicted
+    ? `Based on ${rs.length ? rs.join(", ").replace(/, ([^,]*)$/, " and $1") : "your records and recent activity"}.${c.src === "rule" ? " There's also a deadline." : ""}`
+    : c.src === "chain" ? `${c.because} This follows from something that just changed, not a guess.` : `${c.rule ? c.rule.replace(/^R\d+ /, "") : "A Halden policy"}. This is a deadline, not a guess.`;
+  return `<div class="rec ${predicted ? "pred" : ""}" data-k="${c.k}"><span class="why ${!predicted && c.urgent ? "dl" : ""}">${predicted ? `<i class="spark" aria-hidden="true">✦</i>` : ""}${esc(why)}</span><b>${esc(c.title || title)}</b><p>${esc(c.body || body)}</p>
     <div class="opts"><button class="pri" data-act="tool" data-k="${c.k}">${esc(cta)}</button><button data-act="article" data-k="${c.k}">How it works</button></div>
+    ${explain ? `<details class="wy"><summary>Why am I seeing this?</summary><p>${esc(explain)}</p></details>` : ""}
     ${c.src === "ticket" ? "" : `<button class="x" data-act="dismiss" data-k="${c.k}" aria-label="Dismiss this suggestion" title="Not now">×</button>`}</div>`;
 }
 let CARDS = [];
@@ -802,7 +899,10 @@ document.addEventListener("click", (e) => {
   const k = b.dataset.k, a = ARTS[k];
   if (b.dataset.act === "dismiss") {
     S.dismissed.push(k);
-    log("out", "Outcome", `Dismissed the suggestion “${copy(k, records())[0]}”.`, [["Recorded as", "not useful right now; won't show again this session"], ["Used for", "tuning the bar and the copy"], ["Layer", "Measure"]]);
+    const shown = CARDS.find((x) => x.k === k), name = (shown && shown.title) || copy(k, records())[0];
+    S.adjust = S.adjust || {}; S.adjust[k] = (S.adjust[k] || 1) * 0.5;
+    log("out", "Learned", `Dismissed “${name}”. Lowering that need for the rest of the session.`, [["Recorded as", "not useful right now; hidden for this session"],
+      ["Learned", `${ARTS[k].title}: weight ×${S.adjust[k]} for this person`], ["In production", "dismissals become training labels at the next monthly retrain"], ["Layer", "Measure"]]);
     think(); return;
   }
   log("act", "Action", `Accepted the suggestion: ${b.dataset.act === "tool" ? `opened ${a.tool.toLowerCase()}` : `read “${a.title}”`}.`,
@@ -812,7 +912,7 @@ document.addEventListener("click", (e) => {
 
 // ---------- think: predict after every action, decide, explain ----------
 function think(trigger) {
-  const v = inputs(), pr = Engine.predict(v), r = records(), bar = Engine.threshold();
+  const v = inputs(), pr = predictNow(v), r = records(), bar = Engine.threshold();
   const top = pr.needs[0];
   CARDS = cardsFor(pr, r);
   const sig = `${top.id}:${Math.round(top.p * 20)}:${CARDS.map((c) => c.k + c.src).join(",")}`;
@@ -827,7 +927,9 @@ function think(trigger) {
     const text = trigger === "sign-in"
       ? (fired.length ? `From records alone: ${fired.length} deadline${fired.length > 1 ? "s" : ""} to surface.${top.p >= 0.05 ? ` Most likely need so far: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}).` : ""}` : top.p < 0.05 ? `From records alone, there's no sign of a need (${pct(pr.pNone)} chance of none).` : `From records alone, nothing is certain yet. Most likely need: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}), ${shown ? "above" : "below"} the 50% bar.`)
       : top.p < 0.05 ? `No sign of a need right now (${pct(pr.pNone)} chance of none), so the panel stays quiet.` : `Most likely need: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}). ${shown ? ((S.resolved || []).includes(top.id) ? "Above the bar, but already resolved this session, so nothing new is shown." : S.dismissed.includes(top.id) ? "Above the bar, but dismissed earlier, so it stays hidden." : "Above the 50% bar, so it's suggested in For you.") : "Below the 50% bar, so the panel stays quiet."}`;
-    log("pred", "Prediction", text, [
+    const prev = (S.prevP || {})[top.id], moved = prev !== undefined && Math.round((top.p - prev) * 100);
+    const change = moved ? ` ${moved > 0 ? "Up" : "Down"} ${Math.abs(moved)} points${S.cause && trigger !== "sign-in" ? ` after: ${S.cause.charAt(0).toLowerCase() + S.cause.slice(1)}` : ""}.` : "";
+    log("pred", "Prediction", text + change, [
       ["Top needs", pr.needs.slice(0, 3).map((n) => `${ARTS[n.id].title} ${pct(n.p)}`).join(" · ")],
       ["No need at all", pct(pr.pNone)],
       ...(dr.length ? [["Driven by", dr.join(", ")]] : []),
@@ -839,7 +941,22 @@ function think(trigger) {
     S.log[0].kv = (S.log[0].kv || []).concat([["Prediction", `no change: ${ARTS[top.id].title} ${pct(top.p)}`]]);
     save(); drawLog(); drawKnow();
   }
-  drawCards(); save();
+  S.prevP = Object.fromEntries(pr.needs.map((n) => [n.id, n.p])); S.prevNone = pr.pNone;
+  drawCards(); drawWatch(pr, r); save();
+}
+// ---------- what it's watching: every need's state, live ----------
+function drawWatch(pr, r) {
+  const off = [...S.dismissed, ...(S.resolved || [])], last = S.watchPrev || {};
+  const rl = rules(r).map((x) => x.k).filter((k) => !off.includes(k)), ch = chains(r).map((x) => x.k).filter((k) => !off.includes(k));
+  const ids = [...new Set([...pr.needs.slice(0, 4).filter((n, i) => i === 0 || n.p >= 0.03).map((n) => n.id), ...rl, ...ch])].slice(0, 6);
+  const rows = ids.map((k) => {
+    const p = (pr.needs.find((n) => n.id === k) || { p: 0 }).p, [cls, label] = STATE(p), d = last[k] !== undefined ? Math.round((p - last[k]) * 100) : 0;
+    const tag = p >= Engine.threshold() ? label : ch.includes(k) ? "Next step" : rl.includes(k) ? "Deadline" : label;
+    return `<li class="${cls}"><span class="nm">${esc(ARTS[k].title)}</span><span class="st ${tag === "Deadline" || tag === "Next step" ? "dl" : cls}">${tag}</span><span class="pv">${Math.round(p * 100)}%${d ? ` <em class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : ""}${d}</em>` : ""}</span></li>`;
+  }).join("");
+  const learned = Object.entries(S.adjust || {}).map(([k, f]) => `${ARTS[k].title} ×${f}`).join(", ");
+  $("watch").innerHTML = `<div class="wh"><b>What it's watching</b><span>No need: ${Math.round(pr.pNone * 100)}%</span></div><ul>${rows}</ul>${learned ? `<p class="lr">Learned this session: ${esc(learned)}</p>` : ""}`;
+  S.watchPrev = Object.fromEntries(pr.needs.map((n) => [n.id, n.p]));
 }
 $("bell").addEventListener("click", () => {
   document.querySelector("#bell .dot").style.display = "none";
@@ -1264,7 +1381,7 @@ $("chatForm").addEventListener("submit", (e) => {
     } else if (top.p >= Engine.answerBar()) {
       log("pred", "In the moment", `Typed “${q}”. Combined with their situation: ${ARTS[top.id].title.toLowerCase()} (${pct(top.p)}).`, [["Combined", parts], ["Text alone would say", `${ARTS[tp.classes[tp.p.indexOf(tTop)]].title} ${pct(tTop)}`], ["Decision", "above 50%, so answer directly"], ["Layer", "Prediction"]]);
       answer(top.id, `text classifier × intent model, equal weight (notebook 03)`);
-      const ctx = Engine.predict(inputs()).needs[0];
+      const ctx = predictNow().needs[0];
       if (ctx.p >= Engine.threshold() && ctx.id !== top.id && !S.dismissed.includes(ctx.id)) {
         setTimeout(() => addMsg("bot", `Also, is it about this?<b style="display:block;margin-top:4px">${esc(copy(ctx.id, records())[0])}</b>${esc(copy(ctx.id, records())[1])}<span class="opts"><button class="pri" data-chat="pick" data-k="${ctx.id}">Yes, that's it</button></span>`), 700);
         log("pred", "In the moment", `Their situation points elsewhere too: ${ARTS[ctx.id].title.toLowerCase()} (${pct(ctx.p)}), so the assistant asks about it.`, [["Why", "the intent model is above the 50% bar for a different need than the one the text matched"], ["Layer", "Activation"]]);
