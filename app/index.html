@@ -1550,7 +1550,7 @@ async function runSearch(q) {
   if (clear) { S.focus = { q, classes: tp.classes, p: tp.p.map((x) => +x.toFixed(4)), conf: +(1 - tp.pOther).toFixed(3) }; }
   if (!tp.inScope) (S.ignored = S.ignored || []).push(q);
   // out-of-scope text never feeds the model; weak word matches still get results
-  if (!qt.length || (!tp.inScope && (tp.pOther >= 0.7 || wordTop < 1.6))) {
+  if (!tp.inScope && (!qt.length || tp.pOther >= 0.7 || wordTop < 1.6)) {
     $("rMeta").textContent = "";
     $("rList").innerHTML = `<div class="oos"><h2>That's outside what this portal can help with</h2><p>It covers your pay and HR at Halden. Try rephrasing, or pick a topic:</p><div class="scope">${C.domains.map((d) => `<button class="chip" data-go="domain" data-arg="${d.id}">${esc(d.label)}</button>`).join("")}</div></div>`;
     log("out", "Gap", `Searched “${q}”. Not a pay or HR question, so it was ignored.`, [["Read as", `“${tp.clean}”`], ["Read by", tp.by], ["Text classifier", `not a payroll or HR question ${pct(tp.pOther)} · best need ${ARTS[top3[0][0]].title} ${pct(top3[0][1])}`], ["Decision", "out of scope: no results forced, and the anticipation scores don't change"], ["Recorded as", "an out-of-scope question, to review for missing content"], ["Layer", "Measure"]]);

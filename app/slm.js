@@ -24,10 +24,22 @@ window.SLM = (() => {
     }
     return prev[b.length];
   }
+  const skel = (w) => w.replace(/[aeiou]/g, "").replace(/(.)\1+/g, "$1");
   function fix(w) {
     if (known(w)) return w;
+    if (/[bcdfghjklmnpqrstvwxz]{5,}/.test(w) || (w.length >= 10 && /[bcdfghjklmnpqrstvwxz]{4,}/.test(w) && !/(where|what|when|pay|tax)/.test(w))) {
+      for (let k = 1; k < w.length - 3; k++) if (dom.has(w.slice(k))) return w.slice(k);   // mash glued onto a word
+      return "";                                                                          // keyboard mash
+    }
     const c = w.replace(/(.)\1+/g, "$1");
-    if (known(c)) return c;
+    if (dom.has(c)) return c;
+    // vowels are where most typos happen: "selereyy" and "salary" share the skeleton "slry"
+    const sk = skel(w);
+    if (sk.length >= 3) {
+      let best = null, bd = 99;
+      for (const d of domByLen) { if (d.length >= 4 && skel(d) === sk) { const x = dl(c, d, 9); if (x < bd) { best = d; bd = x; } } }
+      if (best && bd <= Math.max(2, Math.ceil(w.length / 2))) return best;
+    }
     for (const cand of [w, c]) {
       const cap = cand.length <= 4 ? 1 : cand.length <= 8 ? 2 : 3;
       let best = null, bd = cap + 1;
@@ -38,13 +50,14 @@ window.SLM = (() => {
       }
       if (best) return best;
     }
+    if (known(c)) return c;
     if (w.length >= 8) {
       for (let k = w.length - 3; k > 0; k--) {
         const tail = w.slice(k), hd = w.slice(0, w.length - k);
         if (tail.length >= 4 && dom.has(tail)) return tail;
         if (hd.length >= 4 && dom.has(hd)) return hd;
       }
-      return "";
+      return /[aeiouy]/.test(w) && w.length < 14 ? w : "";   // keep a real-looking word; drop keyboard mash
     }
     return w;
   }

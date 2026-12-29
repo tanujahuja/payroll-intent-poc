@@ -32,8 +32,15 @@ class Normalizer:
     def known(self, w): return w in self.dom or w in self.gen or w.isdigit()
     def fix(self, w):
         if self.known(w): return w
+        if re.search("[bcdfghjklmnpqrstvwxz]{5,}", w) or (len(w) >= 10 and re.search("[bcdfghjklmnpqrstvwxz]{4,}", w) and not re.search("where|what|when|pay|tax", w)):
+            return next((w[k:] for k in range(1, len(w) - 3) if w[k:] in self.dom), "")   # keyboard mash, maybe glued onto a word
         c = re.sub(r"(.)\1+", r"\1", w)                      # "seleryy" -> "selery", "wwwhere" -> "where"
-        if self.known(c): return c
+        if c in self.dom: return c
+        skel = lambda x: re.sub(r"(.)\1+", r"\1", re.sub("[aeiou]", "", x))
+        sk = skel(w)                                            # "selereyy" and "salary" share "slry"
+        if len(sk) >= 3:
+            best = min(((dl(c, d, 9), d) for d in self.dom_list if len(d) >= 4 and skel(d) == sk), default=None)
+            if best and best[0] <= max(2, -(-len(w) // 2)): return best[1]
         for cand in (w, c):
             cap = 1 if len(cand) <= 4 else 2 if len(cand) <= 8 else 3
             best, bd = None, cap + 1
@@ -42,12 +49,13 @@ class Normalizer:
                 x = dl(cand, d, cap)
                 if x < bd or (x == bd and best and len(d) > len(best)): best, bd = d, x
             if best: return best
+        if self.known(c): return c
         if len(w) >= 8:                                        # junk glued onto a word: "gnfdhjk...where"
             for k in range(len(w) - 3, 0, -1):
                 tail, head = w[k:], w[:len(w) - k]
                 if len(tail) >= 4 and tail in self.dom: return tail
                 if len(head) >= 4 and head in self.dom: return head
-            return ""
+            return w if re.search("[aeiouy]", w) and len(w) < 14 else ""   # keep a real-looking word; drop keyboard mash
         return w
     def __call__(self, text):
         ws = re.findall(r"[a-z0-9]+", text.lower())
