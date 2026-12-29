@@ -81,6 +81,9 @@ p{margin:0}
 .big kbd{position:absolute;right:96px;top:19px;font:12px Figtree,sans-serif;color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:1px 7px;background:var(--soft)}
 @media(max-width:560px){.big kbd{display:none}.big input{padding-right:86px}}
 .scope{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:12px;font-size:14px;color:var(--ink2)}
+.starters .chip{background:#f3f7f9}
+.tryit{background:#13283a;border:1px dashed #3b5f7a;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:#cfe0ec;line-height:1.45}
+.tryit b{color:#fff}.tryit button{background:none;border:0;color:#8fd3ff;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:34px;color:var(--ink)}
 .chip:hover{border-color:var(--brand);color:var(--brand)}
 </style>
@@ -95,6 +98,7 @@ p{margin:0}
       <button class="go" type="submit">Search</button>
     </form>
     <div class="scope" id="scopeLine"><span>Ask in your own words about</span></div>
+    <div class="scope starters" id="starters"><span>Employees often ask about</span></div>
   </div>
 
 <style>
@@ -238,6 +242,8 @@ p{margin:0}
 .tfoot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line);margin-top:14px}
 .tfoot .cta:disabled{opacity:.45;cursor:not-allowed}
 .tlede{color:var(--ink2);margin-bottom:12px;font-size:15px}
+.slm{font-size:12.5px;color:#9fb3c8;margin:6px 0 0;display:flex;gap:6px;align-items:center}
+.slm::before{content:"";width:7px;height:7px;border-radius:50%;background:#e0b25a}.slm.ready::before{background:#5fd39a}.slm.failed::before{background:#ff8a7a}
 .ho{display:grid;gap:14px;font-size:15px}
 .ho .band{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:12px 14px}
 .ho .band b{font-size:16px}
@@ -436,9 +442,11 @@ p{margin:0}
     <button class="sbtn closeLog" id="closeLog">Close</button>
     <h2>Behind the scenes</h2>
     <p class="sub">What the platform sees and decides. Employees never see this panel.</p>
+    <p class="slm" id="slmStatus" aria-live="polite">Language model: starting…</p>
     <div class="who"><div><b id="sWho"></b><span id="sWhen"></span></div><div class="acts"><button class="sbtn" id="switchBtn">Switch employee</button><button class="sbtn" id="resetBtn">Start over</button></div></div>
     <div id="evalbar" class="evalbar" hidden></div>
     <div id="watch" class="watch" aria-live="polite"></div>
+    <div class="tryit"><b>Use it however you like.</b> Search in your own words (typos are fine), browse anything, ask the assistant. Or change life in <button id="tryLife">Life happens</button>: jump to year end, add or remove a dependent, move to another state, get a bonus. Then watch these scores move, and see what it decides to ignore.</div>
     <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="log" id="tabLog">Live log</button><button role="tab" aria-selected="false" data-tab="know" id="tabKnow">What it knows</button><button role="tab" aria-selected="false" data-tab="life" id="tabLife">Life happens</button></div>
     <div id="pLog" role="tabpanel"><ol class="log" id="log"></ol></div>
     <div id="pKnow" role="tabpanel" class="know" hidden></div>
@@ -493,7 +501,7 @@ p{margin:0}
     <p class="lede">Pick a Halden employee and a day. The portal loads their records; everything else is up to you.</p>
     <div class="pcards" id="pcards"></div>
     <div class="dates" id="dates" role="group" aria-label="Day"></div>
-    <div class="hide"><label><input type="checkbox" id="hideOn"> <b>Test it.</b> Secretly pick what you need, use the portal however you like, and see how fast it figures it out.</label>
+    <div class="hide" hidden><label><input type="checkbox" id="hideOn"> <b>Test it.</b> Secretly pick what you need, use the portal however you like, and see how fast it figures it out.</label>
       <select id="hideNeed" aria-label="Your hidden need" hidden></select></div>
     <div class="sfoot"><p>Each visit starts fresh. What you do stays in this browser tab only.</p><button class="cta" id="enter">Enter the portal</button></div>
   </div>
@@ -502,6 +510,8 @@ p{margin:0}
 <script src="content.js"></script>
 <script src="personas.js"></script>
 <script src="engine.js"></script>
+<script src="slm/ort.wasm.min.js"></script>
+<script src="slm.js"></script>
 <script>
 {
 const C = window.CONTENT, P = window.PERSONAS;
@@ -618,6 +628,17 @@ function newSession(pid, date, hidden) {
 // ---------- prediction with in-session learning ----------
 // The trained model is fixed; what this person does in the session adjusts it on top.
 // A dismissal halves that need's weight for the rest of the session.
+// Their words × (situation + a floor). A clearly worded question gets a full floor, so it can win even when
+// nothing in the records pointed there; an ambiguous one ("check wrong") leans on the topic their behavior
+// already points to.
+function textPosterior(t, needs) {
+  const byM = Object.fromEntries(needs.map((n) => [n.id, n.p])), dm = {};
+  for (const n of needs) dm[ARTS[n.id].domain] = (dm[ARTS[n.id].domain] || 0) + n.p;
+  const tTop = Math.max(...t.p);
+  const z = t.classes.map((c, i) => t.p[i] * ((byM[c] || 0) + 0.05 * Math.max(tTop ** 4, (dm[ARTS[c].domain] || 0) + 0.02)));
+  const zs = z.reduce((a, b) => a + b, 0) || 1;
+  return t.classes.map((c, i) => ({ id: c, p: z[i] / zs, text: t.p[i], ctx: byM[c] || 0 })).sort((a, b) => b.p - a.p);
+}
 function predictNow(v) {
   v = v || inputs();
   let pr = Engine.predict(v);
@@ -630,11 +651,7 @@ function predictNow(v) {
     // records suggested it, while the situation still settles ambiguous text such as "check wrong"
     // The floor is larger inside the topic their behavior already points to, so "check wrong" from someone
     // browsing Pay stays a pay question, while a clear "add dependent" can still win on its own.
-    const byM = Object.fromEntries(pr.needs.map((n) => [n.id, n.p])), dm = {};
-    for (const n of pr.needs) dm[ARTS[n.id].domain] = (dm[ARTS[n.id].domain] || 0) + n.p;
-    const z = S.focus.classes.map((c, i) => S.focus.p[i] * ((byM[c] || 0) + 0.05 * ((dm[ARTS[c].domain] || 0) + 0.02)));
-    const zs = z.reduce((a, b) => a + b, 0);
-    const byC = Object.fromEntries(S.focus.classes.map((c, i) => [c, z[i] / zs]));
+    const byC = Object.fromEntries(textPosterior(S.focus, pr.needs).map((x) => [x.id, x.p]));
     const top = Math.max(...Object.values(byC)), boosted = [];
     const needs = pr.needs.map((n) => {
       const t = (byC[n.id] || 0) * 0.95;
@@ -764,10 +781,10 @@ function drawLife() {
   const p = person(), r = records(), np = nextPayday(today());
   const hist = (S.events || []).filter((e) => e.type !== "clear");
   $("pLife").innerHTML = `
-    <p class="lead">Change ${esc(p.first)}'s situation the way life would. Each change lands in HR or payroll records, and the platform reacts on its own.</p>
+    <p class="lead">Change ${esc(p.first)}'s situation the way life would. Each change lands in HR or payroll records, and the platform reacts on its own. Try: jump to year end, add or remove a dependent, or move to another state, then browse or search and see how the scores respond.</p>
     <h3>Today</h3>
     <p class="now">${esc(fmtD(today(), { weekday: "long", month: "long", day: "numeric", year: "numeric" }))}</p>
-    <div class="row"><button class="sbtn" data-life="time" data-n="1">+1 day</button><button class="sbtn" data-life="time" data-n="7">+1 week</button><button class="sbtn" data-life="time" data-n="${Math.max(1, dayDiff(np, today()) || 14)}">Next payday</button></div>
+    <div class="row"><button class="sbtn" data-life="time" data-n="1">+1 day</button><button class="sbtn" data-life="time" data-n="7">+1 week</button><button class="sbtn" data-life="time" data-n="${Math.max(1, dayDiff(np, today()) || 14)}">Next payday</button>${dayDiff(`${today().slice(0, 4)}-12-28`, today()) > 0 ? `<button class="sbtn" data-life="time" data-n="${dayDiff(`${today().slice(0, 4)}-12-28`, today())}">Year end</button>` : ""}</div>
     <h3>Something happens</h3>
     <div class="ev">${["marriage", "child", "remove_dep", "bank", "punch", "expense", "overtime", "bonus"].map((k) => `<button class="sbtn" data-life="${k}">${esc(LIFE[k].label)}</button>`).join("")}
       <div class="mv"><select id="lifeState" aria-label="New home state">${Object.entries(STATES).map(([c, n]) => `<option value="${c}" ${c === p.home_state ? "selected" : ""}>${n}</option>`).join("")}</select><button class="sbtn" data-life="move">${esc(LIFE.move.label)}</button></div></div>
@@ -1011,6 +1028,8 @@ function think(trigger) {
 }
 // ---------- hide your intent: a test anyone can run ----------
 function drawEval() {
+  // Free play only: the hide-your-intent test mode is retired, so the panel is never sealed
+  $("evalbar").hidden = true; $("side").classList.remove("sealed"); if (S) delete S.eval; return;
   const on = S.eval && !S.eval.ended;
   $("side").classList.toggle("sealed", !!on);
   $("evalbar").hidden = !S.eval;
@@ -1126,6 +1145,12 @@ document.addEventListener("click", (e) => {
 $("home").addEventListener("click", () => go("home"));
 
 // ---------- home ----------
+const STARTERS = [["A smaller paycheck", "why is my paycheck smaller"], ["Missing night pay", "my night differential is missing"], ["Overtime", "how is my overtime paid"],
+  ["Getting married", "i just got married"], ["Adding a spouse or child", "add my wife to my insurance"], ["A new baby", "we just had a baby"], ["Removing a dependent", "remove my ex from my coverage"],
+  ["Moving states", "i am moving to another state"], ["W-2 or W-4", "where is my w2"], ["Changing my bank", "i changed my bank account"], ["401(k) match", "how much is the 401k match"],
+  ["Open enrollment", "which health plan should i pick"], ["Time off left", "will my pto roll over"], ["A missed clock-out", "i forgot to clock out"], ["Expenses", "how do i get mileage reimbursed"]];
+$("starters").insertAdjacentHTML("beforeend", STARTERS.map(([l, q]) => `<button class="chip" data-starter="${esc(q)}">${esc(l)}</button>`).join(""));
+$("starters").addEventListener("click", (e) => { const b = e.target.closest("[data-starter]"); if (b) { $("q").value = b.dataset.starter; go("results", b.dataset.starter); } });
 $("scopeLine").insertAdjacentHTML("beforeend", C.domains.map((d) => `<button class="chip" data-go="domain" data-arg="${d.id}">${esc(d.label)}</button>`).join(""));
 $("tiles").innerHTML = C.domains.map((d) => `<button class="tile" data-go="domain" data-arg="${d.id}"><span class="ic">${icon(d.id)}</span><b>${esc(d.label)}</b><span>${esc(d.blurb)}</span></button>`).join("");
 const EXAMPLES = ["why is my paycheck smaller this time?", "I forgot to clock out after my shift", "how do I add my husband to my insurance?",
@@ -1479,13 +1504,39 @@ function score(qt, entry) {
   }
   return { s: s / Math.max(2, qt.length) * 2, hits };
 }
-function runSearch(q) {
+// ---------- reading typed text: spelling cleanup, then the small language model blended with the letter model ----------
+async function readText(q) {
+  const clean = SLM.normalize(q) || q;
+  let raw = null;
+  try { raw = await SLM.proba(clean); } catch (e) { raw = null; }
+  const tf = Engine.textProba(clean);
+  if (!raw) { tf.clean = clean; tf.by = SLM.state() === "loading" ? "letter model (language model still loading)" : "letter model"; return tf; }
+  return blendText(tf, raw, clean);
+}
+// The language model decides most of "is this a pay or HR question at all" (it understands meaning, e.g. "money");
+// the needs are an even blend of both models, renormalised once "other" is set aside.
+function blendText(tf, raw, clean) {
+  const CL = SLM.classes(), oi = CL.indexOf("other"), w = SLM.blend();
+  const pOther = 0.75 * raw[oi] + 0.25 * tf.raw[oi];
+  const mix = CL.map((c, i) => (1 - w) * tf.raw[i] + w * raw[i]);
+  const needIdx = CL.map((c, i) => i).filter((i) => i !== oi), sumN = needIdx.reduce((a, i) => a + mix[i], 0);
+  const classes = needIdx.map((i) => CL[i]), p = needIdx.map((i) => (mix[i] / sumN) * (1 - pOther));
+  const dom = {}; classes.forEach((c, i) => { dom[ARTS[c].domain] = (dom[ARTS[c].domain] || 0) + p[i]; });
+  const top = Math.max(...p), inScope = pOther < 0.5 && (top >= 0.2 || Math.max(...Object.values(dom)) >= 0.25);
+  return { classes, p, pOther, inScope, known: tf.known, raw: [...p.slice(0, oi), pOther, ...p.slice(oi)], clean, by: "MiniLM language model + letter model" };
+}
+function readTextNow(q) {   // for typing-as-you-go hints: uses the language model only if it already read this text
+  const clean = SLM.normalize(q) || q, raw = SLM.cached(clean), tf = Engine.textProba(clean);
+  if (!raw) { tf.clean = clean; return tf; }
+  return blendText(tf, raw, clean);
+}
+async function runSearch(q) {
   show("results");
   $("miniQ").value = q;
   $("rTitle").textContent = `“${q}”`;
-  const qt = toks(q);
+  const tp = await readText(q);
+  const qt = toks(tp.clean);
   const words = Object.fromEntries(INDEX.map((e) => [e.a.intent, score(qt, e)]));
-  const tp = Engine.textProba(q);
   const pt = Object.fromEntries(tp.classes.map((c, i) => [c, tp.p[i]]));
   const maxW = Math.max(0.0001, ...Object.values(words).map((w) => w.s));
   const ranked = Object.keys(ARTS).map((k) => ({ a: ARTS[k], s: 0.7 * pt[k] + 0.3 * words[k].s / maxW, hits: words[k].hits })).sort((x, y) => y.s - x.s);
@@ -1493,7 +1544,8 @@ function runSearch(q) {
   const wordTop = Math.max(...Object.values(words).map((w) => w.s));
   // only searches the classifier understood count as a signal; the rest are logged and ignored
   // Only a clearly worded pay or HR question becomes the session's focus; a borderline one still counts as a weak signal
-  const clear = tp.inScope && tp.pOther < 0.3 && Math.max(...tp.p) >= 0.4;
+  const domMass = {}; tp.classes.forEach((c, i) => { domMass[ARTS[c].domain] = (domMass[ARTS[c].domain] || 0) + tp.p[i]; });
+  const clear = tp.inScope && tp.pOther < 0.35 && (Math.max(...tp.p) >= 0.4 || Math.max(...Object.values(domMass)) >= 0.25);
   if (tp.inScope) S.searches.push(q);
   if (clear) { S.focus = { q, classes: tp.classes, p: tp.p.map((x) => +x.toFixed(4)), conf: +(1 - tp.pOther).toFixed(3) }; }
   if (!tp.inScope) (S.ignored = S.ignored || []).push(q);
@@ -1501,7 +1553,7 @@ function runSearch(q) {
   if (!qt.length || (!tp.inScope && (tp.pOther >= 0.7 || wordTop < 1.6))) {
     $("rMeta").textContent = "";
     $("rList").innerHTML = `<div class="oos"><h2>That's outside what this portal can help with</h2><p>It covers your pay and HR at Halden. Try rephrasing, or pick a topic:</p><div class="scope">${C.domains.map((d) => `<button class="chip" data-go="domain" data-arg="${d.id}">${esc(d.label)}</button>`).join("")}</div></div>`;
-    log("out", "Gap", `Searched “${q}”. Not a pay or HR question, so it was ignored.`, [["Text classifier", `not a payroll or HR question ${pct(tp.pOther)} · best need ${ARTS[top3[0][0]].title} ${pct(top3[0][1])}`], ["Decision", "out of scope: no results forced, and the anticipation scores don't change"], ["Recorded as", "an out-of-scope question, to review for missing content"], ["Layer", "Measure"]]);
+    log("out", "Gap", `Searched “${q}”. Not a pay or HR question, so it was ignored.`, [["Read as", `“${tp.clean}”`], ["Read by", tp.by], ["Text classifier", `not a payroll or HR question ${pct(tp.pOther)} · best need ${ARTS[top3[0][0]].title} ${pct(top3[0][1])}`], ["Decision", "out of scope: no results forced, and the anticipation scores don't change"], ["Recorded as", "an out-of-scope question, to review for missing content"], ["Layer", "Measure"]]);
     think(); return;
   }
   // the search's meaning becomes model input: probabilities added to search_text_<intent>
@@ -1512,7 +1564,7 @@ function runSearch(q) {
   $("rList").innerHTML = list.map((r) => `<button class="hit" data-go="article" data-arg="${r.a.intent}"><span class="d">${esc(DOM[r.a.domain].label)}</span><b>${esc(r.a.title)}</b><p>${hl(r.a.summary, r.hits)}</p></button>`).join("") +
     `<p class="more">Not what you meant? Try different words, ask the <button id="moreAsk">assistant</button>, or <button data-go="domain" data-arg="${list[0].a.domain}">browse ${esc(DOM[list[0].a.domain].label.toLowerCase())}</button>.</p>`;
   $("moreAsk").addEventListener("click", () => openChat(q));
-  log("beh", "Behavior", `Searched “${q}”.`, [["Text classifier", top3.map(([c, p]) => `${ARTS[c].title} ${pct(p)}`).join(" · ")],
+  log("beh", "Behavior", `Searched “${q}”.`, [...(tp.clean !== q.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim() ? [["Read as", `“${tp.clean}” after spelling cleanup`]] : []), ["Read by", tp.by], ["Text classifier", top3.map(([c, p]) => `${ARTS[c].title} ${pct(p)}`).join(" · ")],
     ["Signal", tp.inScope ? `searches = ${S.searches.length}; search_text_${top3[0][0]} = ${(S.textSum[top3[0][0]] || 0).toFixed(2)}` : `too unclear to count (not payroll ${pct(tp.pOther)}, best need ${pct(top3[0][1])}): results shown, scores unchanged`],
     ["Results", "ranked 70% by the classifier, 30% by word match (notebook 04)"], ["Source", "In-app behavior"], ["Layer", "Context"]]);
   think();
@@ -1574,9 +1626,9 @@ $("chatForm").addEventListener("submit", (e) => {
   $("chatIn").value = "";
   if (blockSensitive(q, "chat")) { addMsg("bot", "For your security, I removed that message. Account and ID numbers only go in the secure screen of the right tool."); return; } addMsg("me", esc(q));
   $("typing").textContent = "Assistant is typing…";
-  setTimeout(() => {
+  setTimeout(async () => {
+    const tp = await readText(q), comb = textPosterior(tp, Engine.predict(inputs()).needs);
     $("typing").textContent = "";
-    const tp = Engine.textProba(q), comb = Engine.combine(tp, inputs());
     const tTop = Math.max(...tp.p), top = comb[0];
     const parts = comb.slice(0, 3).map((x) => `${ARTS[x.id].title} ${pct(x.p)} (text ${pct(x.text)} × situation ${pct(x.ctx)})`).join(" · ");
     if (!tp.inScope) {
@@ -1621,7 +1673,7 @@ function openTicket(k) {
 function tkGuess() {
   const t = $("tkText").value.trim();
   if (t.length < 8) { $("tkSugg").textContent = ""; return null; }
-  const tp = Engine.textProba(t), comb = Engine.combine(tp, inputs());
+  const tp = readTextNow(t), comb = textPosterior(tp, Engine.predict(inputs()).needs);
   if (!tp.inScope) { $("tkSugg").textContent = "This doesn't read like a pay or HR question, so it'll go to the general help desk."; comb.outOfScope = true; return comb; }
   $("tkSugg").innerHTML = comb[0].p >= 0.35 ? `Looks like: <b>${esc(ARTS[comb[0].id].title)}</b>. It'll go straight to the right payroll team.` : "We'll route it once you add a little more detail.";
   return comb;
@@ -1656,6 +1708,7 @@ function askAttempt(what) {
   log("beh", "Behavior", `Tried to ${what}.`, [["Signal", "about to ask for help"], ["Next build", "the in-the-moment answer combines what they type with everything above"], ["Source", "In-app behavior"]]);
 }
 $("fab").addEventListener("click", () => openChat());
+$("tryLife").addEventListener("click", () => $("tabLife").click());
 $("stuckAsk").addEventListener("click", () => openChat(`I read “${ARTS[current].title}” and still have a question.`));
 $("stuckTicket").addEventListener("click", () => openTicket(current));
 $("openLog").addEventListener("click", () => $("side").classList.add("open"));
@@ -1666,13 +1719,20 @@ Promise.all([fetch("models/text_classifier.json").then((r) => r.json()), fetch("
   .then(([tc, im]) => {
     Engine.load(tc, im);
     $("loading").remove();
+    const st = $("slmStatus");
+    window.addEventListener("slm", (e) => {
+      const s = e.detail.state;
+      st.className = "slm " + s;
+      st.textContent = s === "ready" ? "Language model: MiniLM (23 MB), running on this device" : s === "loading" ? "Language model: loading MiniLM (23 MB, first visit only)…" : s === "failed" ? "Language model unavailable here; using the letter model" : "Language model: starting…";
+    });
+    SLM.init();
     const saved = loadSaved();
     if (saved && saved.textSum && P.people[saved.pid] && P.people[saved.pid].records[saved.date]) { S = saved; enter(); }
     else openStart();
   })
   .catch((err) => { $("loading").textContent = "Couldn't load the models: " + err.message; });
 // read-only snapshot for automated evaluation runs
-window.__demo = { state: () => JSON.parse(JSON.stringify(S)), predict: () => predictNow(), cards: () => CARDS.map((c) => ({ k: c.k, src: c.src, both: !!c.both })) };
+window.__demo = { state: () => JSON.parse(JSON.stringify(S)), predict: () => predictNow(), read: (q) => readText(q).then((t) => ({ clean: t.clean, by: t.by, inScope: t.inScope, pOther: t.pOther, classes: t.classes, p: t.p })), cards: () => CARDS.map((c) => ({ k: c.k, src: c.src, both: !!c.both })) };
 }
 </script>
 </body>

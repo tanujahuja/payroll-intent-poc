@@ -71,7 +71,7 @@ async def do(pg, a):
         await pg.evaluate(f"() => {{ const b = document.querySelector('[data-go=article][data-arg={arg}]'); if (b) b.click(); }}")
     elif kind == "search":
         await pg.evaluate("() => document.getElementById('home').click()")
-        await pg.fill("#q", arg); await pg.press("#q", "Enter")
+        await pg.fill("#q", arg); await pg.press("#q", "Enter"); await pg.wait_for_timeout(120)
     elif kind == "life":
         if arg == "move":
             await pg.evaluate("() => { const s = document.getElementById('lifeState'); const opts = [...s.options].map(o => o.value).filter(v => v !== s.value); s.value = opts[Math.floor(Math.random() * opts.length)]; }")
@@ -82,7 +82,7 @@ async def do(pg, a):
 
 async def session(ctx, s):
     pg = await ctx.new_page()
-    await pg.goto(URL); await pg.wait_for_function("() => window.__demo && document.querySelector('[data-pid]')")
+    await pg.goto(URL); await pg.wait_for_function("() => window.__demo && document.querySelector('[data-pid]') && ['ready', 'failed'].includes(SLM.state())", timeout=60000)
     await pg.click(f"[data-pid={s['pid']}]"); await pg.click(f"[data-date='{s['date']}']"); await pg.click("#enter"); await pg.wait_for_timeout(50)
     start = await snap(pg)
     baseline = {c["k"] for c in start["cards"]}          # what their records already justified at sign-in

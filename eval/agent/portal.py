@@ -60,7 +60,7 @@ async def apply(pg, a, items):
         await pg.evaluate(f"() => document.querySelector('[data-ag=\"{a['n']}\"]').dispatchEvent(new Event('change', {{bubbles: true}}))")
     elif k == "search":
         await pg.evaluate("() => { const t = document.getElementById('toolModal'); document.getElementById('home').click(); }")
-        await pg.fill("#q", a["text"]); await pg.press("#q", "Enter")
+        await pg.fill("#q", a["text"]); await pg.press("#q", "Enter"); await pg.wait_for_timeout(150)
     elif k == "ask":
         if not await pg.evaluate("() => document.getElementById('chatIn').offsetParent !== null"):
             await pg.evaluate("() => document.getElementById('fab').click()"); await pg.wait_for_timeout(60)
@@ -96,7 +96,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": 1440, "height": 900})
         await ctx.route("**/*", lambda r: r.continue_() if "localhost" in r.request.url else r.abort())
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        await pg.goto(URL); await pg.wait_for_function("() => window.__demo && document.querySelector('[data-pid]')")
+        await pg.goto(URL); await pg.wait_for_function("() => window.__demo && document.querySelector('[data-pid]') && ['ready', 'failed'].includes(SLM.state())", timeout=60000)
         s = log[0]
         await pg.click(f"[data-pid={s['pid']}]"); await pg.click(f"[data-date='{s['date']}']"); await pg.click("#enter"); await pg.wait_for_timeout(80)
         view = await pg.evaluate(COLLECT, None)

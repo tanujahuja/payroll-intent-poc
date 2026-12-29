@@ -45,7 +45,8 @@
     norm = Math.sqrt(norm) || 1;
     for (const [j, v] of vals) into.push([j + offset, v / norm]);
   }
-  function textProba(text) {
+  // blend: optional { raw, w } from the small language model (same 25 classes), mixed in with weight w
+  function textProba(text, blend) {
     const feats = [];
     tfidf(ngramsWord(text), TC.word.vocab, TC.word.idf, 0, feats);
     tfidf(ngramsCharWb(text), TC.char.vocab, TC.char.idf, TC.n_word, feats);
@@ -56,7 +57,8 @@
     }
     const known = feats.length;
     const m = Math.max(...z), e = z.map((x) => Math.exp(x - m)), s = e.reduce((a, b) => a + b, 0);
-    const p = e.map((x) => x / s);
+    let p = e.map((x) => x / s);
+    if (blend && blend.raw && blend.raw.length === p.length) p = p.map((x, i) => (1 - blend.w) * x + blend.w * blend.raw[i]);
     // the "other" class (not a payroll or HR question) is split off: callers see the 24 needs only
     const oi = TC.classes.indexOf(TC.other_class || "other");
     if (oi < 0) return { classes: TC.classes, p, known, pOther: 0, inScope: true, raw: p };
