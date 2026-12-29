@@ -270,7 +270,7 @@ for _k, _extra in MORE_PHRASINGS.items():
 
 # Where-is-my-pay questions (found in free play: "salaryy where sept?" was read as off-topic)
 for _k, _extra in {
-    "pay_change_explain": ["where is my salary", "salary not received this month", "my pay didnt come in", "where is my paycheck",
-                           "salary for september", "havent been paid yet", "when will my salary come", "salary amount wrong this month"],
+    "pay_change_explain": ["where is my salary", "where is my paycheck",
+                           "salary for september", "when will my salary come", "salary amount wrong this month"],
 }.items():
     INTENTS[_k]["phrasings"] = INTENTS[_k]["phrasings"] + _extra
