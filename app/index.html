@@ -1492,8 +1492,11 @@ function runSearch(q) {
   const top3 = tp.classes.map((c, i) => [c, tp.p[i]]).sort((x, y) => y[1] - x[1]).slice(0, 3);
   const wordTop = Math.max(...Object.values(words).map((w) => w.s));
   // only searches the classifier understood count as a signal; the rest are logged and ignored
-  if (tp.inScope) { S.searches.push(q); S.focus = { q, classes: tp.classes, p: tp.p.map((x) => +x.toFixed(4)), conf: +(1 - tp.pOther).toFixed(3) }; }
-  else (S.ignored = S.ignored || []).push(q);
+  // Only a clearly worded pay or HR question becomes the session's focus; a borderline one still counts as a weak signal
+  const clear = tp.inScope && tp.pOther < 0.3 && Math.max(...tp.p) >= 0.4;
+  if (tp.inScope) S.searches.push(q);
+  if (clear) { S.focus = { q, classes: tp.classes, p: tp.p.map((x) => +x.toFixed(4)), conf: +(1 - tp.pOther).toFixed(3) }; }
+  if (!tp.inScope) (S.ignored = S.ignored || []).push(q);
   // out-of-scope text never feeds the model; weak word matches still get results
   if (!qt.length || (!tp.inScope && (tp.pOther >= 0.7 || wordTop < 1.6))) {
     $("rMeta").textContent = "";
