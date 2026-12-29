@@ -9,13 +9,13 @@ async def main():
         await r.click("[data-date='2026-12-18']", 0.5); await r.wait(0.2)
         await r.click("#enter", 0.5)
         await r.hl("#watch")
-        await r.label("Sign-in · records only", "Night hours paid without the differential → 39%. Below the 50% bar, so nothing is shown", LX, LY)
+        await r.label("Sign-in · records only", "Night hours paid without the differential → 36%. Below the 50% bar, so nothing is shown", LX, LY)
         await r.until(7.5); await r.unlabel(); await r.hl()
 
         r.mark("S1 vague search"); await r.type_words("#q", "check wrong", 0.16); await r.wait(0.2)
         await pg.keyboard.press("Enter"); await r.wait(0.6)
         await r.hl("#watch")
-        await r.label("Two vague words + her records", "39% → 65%. Over the 50% bar: a prediction is now ready for her", LX, LY)
+        await r.label("Two vague words + her records", "36% → 83%. Over the 50% bar: a prediction is now ready for her", LX, LY)
         await r.until(14.5); await r.unlabel(); await r.hl()
 
         r.mark("S2 life punch"); await r.click("#tabLife", 0.6); await r.wait(0.3)
@@ -23,12 +23,12 @@ async def main():
         await r.click("[data-life=punch]", 0.6); await r.wait(0.4)
         await r.click("#tabLog", 0.6); await r.wait(0.2)
         await r.hl("#watch")
-        await r.label("A rule fires, and the model rethinks", "Missed punch = a deadline card, not a guess. It could also explain the short check: 65% → 25%", LX, LY)
+        await r.label("A rule fires, and the model rethinks", "Missed punch = a deadline card, not a guess. It could also explain the short check: 83% → 56%", LX, LY)
         await r.until(25.0); await r.unlabel(); await r.hl()
 
         r.mark("S3 reads"); await r.click("button.hit[data-arg=pay_change_explain]", 0.8); await r.wait(0.8)
         await r.hl("#watch")
-        await r.label("Behavior decides", "She goes to read about her paycheck, not her timecard: back up to 68%", LX, LY)
+        await r.label("Behavior decides", "She goes to read about her paycheck, not her timecard: back up to 73%", LX, LY)
         await r.until(31.5); await r.unlabel(); await r.hl()
 
         r.mark("S4 why"); await r.click("#irec-article .rec.pred summary", 0.7); await r.wait(0.3)

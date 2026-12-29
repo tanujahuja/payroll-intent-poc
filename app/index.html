@@ -619,11 +619,36 @@ function newSession(pid, date, hidden) {
 // The trained model is fixed; what this person does in the session adjusts it on top.
 // A dismissal halves that need's weight for the rest of the session.
 function predictNow(v) {
-  const pr = Engine.predict(v || inputs()), adj = S.adjust || {};
+  v = v || inputs();
+  let pr = Engine.predict(v);
+  const adj = S.adjust || {};
+  // Once someone types a clear pay or HR question, the weekly model becomes the prior and their words the
+  // evidence (the same in-the-moment combination the assistant uses). The searched need can rise on its own,
+  // and a search about dependents never lifts an unrelated need.
+  if (S.focus) {
+    // text × (situation + a small floor): the floor lets a clearly typed need win even when nothing in the
+    // records suggested it, while the situation still settles ambiguous text such as "check wrong"
+    // The floor is larger inside the topic their behavior already points to, so "check wrong" from someone
+    // browsing Pay stays a pay question, while a clear "add dependent" can still win on its own.
+    const byM = Object.fromEntries(pr.needs.map((n) => [n.id, n.p])), dm = {};
+    for (const n of pr.needs) dm[ARTS[n.id].domain] = (dm[ARTS[n.id].domain] || 0) + n.p;
+    const z = S.focus.classes.map((c, i) => S.focus.p[i] * ((byM[c] || 0) + 0.05 * ((dm[ARTS[c].domain] || 0) + 0.02)));
+    const zs = z.reduce((a, b) => a + b, 0);
+    const byC = Object.fromEntries(S.focus.classes.map((c, i) => [c, z[i] / zs]));
+    const top = Math.max(...Object.values(byC)), boosted = [];
+    const needs = pr.needs.map((n) => {
+      const t = (byC[n.id] || 0) * 0.95;
+      if (t > n.p) { boosted.push(n.id); return { ...n, p: t, fromModel: n.p }; }
+      return n;
+    });
+    const pNone = pr.pNone * (1 - top);
+    const tot = pNone + needs.reduce((a, n) => a + n.p, 0);
+    pr = { pNone: pNone / tot, needs: needs.map((n) => ({ ...n, p: n.p / tot })).sort((a, b) => b.p - a.p), boosted, focusQ: S.focus.q };
+  }
   if (!Object.keys(adj).length) return pr;
   const needs = pr.needs.map((n) => ({ ...n, p: n.p * (adj[n.id] || 1) }));
   const tot = pr.pNone + needs.reduce((a, n) => a + n.p, 0);
-  return { pNone: pr.pNone / tot, needs: needs.map((n) => ({ ...n, p: n.p / tot })).sort((a, b) => b.p - a.p) };
+  return { ...pr, pNone: pr.pNone / tot, needs: needs.map((n) => ({ ...n, p: n.p / tot })).sort((a, b) => b.p - a.p) };
 }
 // plain-language reasons, for the employee's "Why am I seeing this?"
 const REASON = {
@@ -896,7 +921,8 @@ function cardsFor(pr, r) {
   const top = pr.needs[0];
   if (top.p >= bar && !off.includes(top.id)) {
     const ex = out.find((c) => c.k === top.id);
-    if (ex) { ex.model = top.p; ex.both = true; } else out.unshift({ k: top.id, src: "model", model: top.p });
+    const searched = (pr.boosted || []).includes(top.id) ? pr.focusQ : null;
+    if (ex) { ex.model = top.p; ex.both = true; ex.searched = searched; } else out.unshift({ k: top.id, src: "model", model: top.p, searched });
   }
   return out.slice(0, 3);
 }
@@ -906,7 +932,7 @@ function cardHTML(c, r) {
   const why = c.src === "ticket" ? "Your ticket" : c.src === "chain" ? "Coming up next" : predicted ? (c.src === "rule" ? "Predicted for you · deadline" : "Predicted for you") : c.urgent ? "Deadline" : "Coming up";
   const rs = predicted ? reasonsFor(c.k, inputs()) : [];
   const explain = c.src === "ticket" ? "" : predicted
-    ? `Based on ${rs.length ? rs.join(", ").replace(/, ([^,]*)$/, " and $1") : "your records and recent activity"}.${c.src === "rule" ? " There's also a deadline." : ""}`
+    ? (c.searched ? `Based on what you searched (“${c.searched}”)${rs.length ? `, along with ${rs.slice(0, 2).join(" and ")}` : ""}.` : `Based on ${rs.length ? rs.join(", ").replace(/, ([^,]*)$/, " and $1") : "your records and recent activity"}.`) + (c.src === "rule" ? " There's also a deadline." : "")
     : c.src === "chain" ? `${c.because} This follows from something that just changed, not a guess.` : `${c.rule ? c.rule.replace(/^R\d+ /, "") : "A Halden policy"}. This is a deadline, not a guess.`;
   return `<div class="rec ${predicted ? "pred" : ""}" data-k="${c.k}"><span class="why ${!predicted && c.urgent ? "dl" : ""}">${predicted ? `<i class="spark" aria-hidden="true">✦</i>` : ""}${esc(why)}</span><b>${esc(c.title || title)}</b><p>${esc(c.body || body)}</p>
     <div class="opts"><button class="pri" data-act="tool" data-k="${c.k}">${esc(cta)}</button><button data-act="article" data-k="${c.k}">How it works</button></div>
@@ -929,7 +955,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const k = b.dataset.k, a = ARTS[k];
   if (b.dataset.act === "dismiss") {
-    S.dismissed.push(k);
+    S.dismissed.push(k); if (S.focus && S.focus.classes[S.focus.p.indexOf(Math.max(...S.focus.p))] === k) S.focus = null;
     const shown = CARDS.find((x) => x.k === k), name = (shown && shown.title) || copy(k, records())[0];
     S.adjust = S.adjust || {}; S.adjust[k] = (S.adjust[k] || 1) * 0.5;
     log("out", "Learned", `Dismissed “${name}”. Lowering that need for the rest of the session.`, [["Recorded as", "not useful right now; hidden for this session"],
@@ -1030,9 +1056,16 @@ function drawWatch(pr, r) {
     const tag = p >= Engine.threshold() ? label : ch.includes(k) ? "Next step" : rl.includes(k) ? "Deadline" : label;
     return `<li class="${cls}"><span class="nm">${esc(ARTS[k].title)}</span><span class="st ${tag === "Deadline" || tag === "Next step" ? "dl" : cls}">${tag}</span><span class="pv">${Math.round(p * 100)}%${d ? ` <em class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : ""}${d}</em>` : ""}</span></li>`;
   }).join("");
+  // Topic-level view: browsing can make "something about Pay" likely before it can tell which pay question
+  const dsum = {};
+  for (const n of pr.needs) if (!off.includes(n.id)) dsum[ARTS[n.id].domain] = (dsum[ARTS[n.id].domain] || 0) + n.p;
+  const [bd, bp] = Object.entries(dsum).sort((a, b) => b[1] - a[1])[0] || [null, 0];
+  const bestIn = Math.max(0, ...pr.needs.filter((n) => ARTS[n.id].domain === bd).map((n) => n.p));
+  const dPrev = last.__dom && last.__dom[bd] !== undefined ? Math.round((bp - last.__dom[bd]) * 100) : 0;
+  const topic = bd && bp >= 0.1 && bestIn < 0.3 ? `<li class="${STATE(bp)[0]} topic"><span class="nm">Something about ${esc(DOM[bd].label)}, not sure which yet</span><span class="st ${STATE(bp)[0]}">${bp >= 0.3 ? "Likely" : "Watching"}</span><span class="pv">${Math.round(bp * 100)}%${dPrev ? ` <em class="${dPrev > 0 ? "up" : "dn"}">${dPrev > 0 ? "+" : ""}${dPrev}</em>` : ""}</span></li>` : "";
   const learned = Object.entries(S.adjust || {}).map(([k, f]) => `${ARTS[k].title} ×${f}`).join(", ");
-  $("watch").innerHTML = `<div class="wh"><b>What it's watching</b><span>No need: ${Math.round(pr.pNone * 100)}%</span></div><ul>${rows}</ul>${learned ? `<p class="lr">Learned this session: ${esc(learned)}</p>` : ""}`;
-  S.watchPrev = Object.fromEntries(pr.needs.map((n) => [n.id, n.p]));
+  $("watch").innerHTML = `<div class="wh"><b>What it's watching</b><span>No need: ${Math.round(pr.pNone * 100)}%</span></div><ul>${topic}${rows}</ul>${learned ? `<p class="lr">Learned this session: ${esc(learned)}</p>` : ""}`;
+  S.watchPrev = { ...Object.fromEntries(pr.needs.map((n) => [n.id, n.p])), __dom: dsum };
 }
 $("bell").addEventListener("click", () => {
   document.querySelector("#bell .dot").style.display = "none";
@@ -1379,6 +1412,7 @@ $("tmDone").addEventListener("click", () => {
     const [kind, to] = HANDOFF[k] || [W, ARTS[k].tool], h = handoffInfo(k);
     $("toolModal").classList.remove("open");
     S.openTool = null; S.resolved = S.resolved || []; S.resolved.push(k);
+    if (S.focus && S.focus.classes[S.focus.p.indexOf(Math.max(...S.focus.p))] === k) S.focus = null;   // the search was answered
     (S.handoffs ||= []).push({ k, to, kind, p: h.p, how: h.how });
     if (CLEARS[k]) S.events.push({ type: "clear", k, day: S.offset || 0 });
     toast(`Handed off to ${to}`);
@@ -1458,7 +1492,8 @@ function runSearch(q) {
   const top3 = tp.classes.map((c, i) => [c, tp.p[i]]).sort((x, y) => y[1] - x[1]).slice(0, 3);
   const wordTop = Math.max(...Object.values(words).map((w) => w.s));
   // only searches the classifier understood count as a signal; the rest are logged and ignored
-  if (tp.inScope) S.searches.push(q); else (S.ignored = S.ignored || []).push(q);
+  if (tp.inScope) { S.searches.push(q); S.focus = { q, classes: tp.classes, p: tp.p.map((x) => +x.toFixed(4)), conf: +(1 - tp.pOther).toFixed(3) }; }
+  else (S.ignored = S.ignored || []).push(q);
   // out-of-scope text never feeds the model; weak word matches still get results
   if (!qt.length || (!tp.inScope && (tp.pOther >= 0.7 || wordTop < 1.6))) {
     $("rMeta").textContent = "";

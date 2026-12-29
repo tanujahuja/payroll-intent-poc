@@ -194,6 +194,9 @@ def situation(e, wk):
     return s
 
 
+ANYONE = ["pay_change_explain", "comp_breakdown", "tax_forms", "w4_update", "k401_roth_vs_trad", "k401_change", "k401_match_vesting",
+          "overtime_rules", "pto_carryover", "benefits_eligibility", "enrollment_choice", "shift_swap", "unpaid_leave", "expense_claim"]
+
 def need_weights(s):
     """How likely each need is this week, given the situation. (Hidden from the model.)"""
     big_change = abs(s["net_pay_change_pct"]) >= 8
@@ -249,6 +252,10 @@ for _, e in emp.iterrows():
         need = "none"
         if rng.random() < min(0.95, total):
             need = rng.choice(INTENT_IDS, p=np.array([w[k] for k in INTENT_IDS]) / total)
+        elif rng.random() < 0.08:
+            # Needs nothing in the records explains: someone just wants to understand their pay, their 401(k),
+            # their time off. Without these weeks the model only trusts behavior when a record backs it up.
+            need = rng.choice(ANYONE)
         engage = float(rng.lognormal(0, 0.5))
         ev = []
 
@@ -288,8 +295,8 @@ for _, e in emp.iterrows():
         if rng.random() < 0.10:
             add("login")
             for d in rng.choice(DOMAINS, size=int(rng.integers(1, 3)), replace=False):
-                for _ in range(int(rng.integers(2, 6))):
-                    add("page_view" if rng.random() < 0.7 else "article_open", d, f"{d}/home")
+                for _ in range(int(rng.integers(1, 4))):       # a light look: 1 to 3 views, rarely an article
+                    add("page_view" if rng.random() < 0.85 else "article_open", d, f"{d}/home")
             if rng.random() < 0.25:
                 add("search", "", "search", phrase(rng.choice(INTENT_IDS)))
         outcome, contacted = "", 0
