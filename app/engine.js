@@ -1,6 +1,6 @@
 // Runs the two exported models in the browser, exactly as trained in notebooks 02 and 03.
 // 1. Text classifier: TF-IDF on words, word pairs and 3-4 letter chunks, then logistic regression.
-// 2. Intent model: gradient-boosted trees over 87 variables.
+// 2. Intent model: gradient-boosted trees over 88 variables.
 // Works in the browser (window.Engine) and in Node (for parity tests).
 (function (root) {
   "use strict";

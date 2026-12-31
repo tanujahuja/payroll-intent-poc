@@ -11,21 +11,22 @@ Tax and premium figures are simplified approximations for the demo, not tax guid
 | File | Rows | One row is | Made by |
 | --- | --- | --- | --- |
 | `employees.csv` | 2,000 | a person | step 2 |
-| `timesheets.csv` | about 176,000 | a person-week | step 2 |
-| `pay_statements.csv` | about 86,000 | a person-payday | step 2 |
-| `life_events.csv` | about 390 | a marriage, birth or adoption, or move | step 2 |
-| `bank_changes.csv` | about 165 | a direct deposit change | step 2 |
-| `enrollments.csv` | about 3,200 | a person's open enrollment for one plan year | step 2 |
-| `onboarding_tasks.csv` | about 3,200 | a new hire task | step 2 |
-| `expenses.csv` | about 4,400 | an expense | step 2 |
+| `timesheets.csv` | 175,683 | a person-week | step 2 |
+| `pay_statements.csv` | 86,010 | a person-payday | step 2 |
+| `life_events.csv` | 457 | a marriage, birth or adoption, move, or dependent removed | step 2 |
+| `bank_changes.csv` | 140 | a direct deposit change | step 2 |
+| `enrollments.csv` | 3,226 | a person's open enrollment for one plan year | step 2 |
+| `onboarding_tasks.csv` | 3,173 | a new hire task | step 2 |
+| `expenses.csv` | 4,464 | an expense | step 2 |
 | `kb_articles.json` | 24 | a knowledge base article (one per intent) | step 2 |
 | `hr_rules.json` | 15 | a business rule or guardrail | step 2 |
-| `query_phrasings.csv` | 260 | a way of phrasing an intent | step 3 |
-| `app_events.csv.gz` | about 310,000 | an event in the portal | step 3 |
-| `ticket_history.csv` | about 2,400 | a support ticket | step 3 |
-| `features.csv.gz` | about 176,000 | a person-week, with every model variable and the label | step 3 |
+| `query_phrasings.csv` | 601 (455 train, 146 test) | a way of phrasing an intent | step 3 |
+| `other_phrasings.csv` | 120 (90 train, 30 test) | text that is not a payroll or HR question (IT, parking, chit-chat, keyboard mash) | step 3 |
+| `app_events.csv.gz` | 424,886 | an event in the portal | step 3 |
+| `ticket_history.csv` | 3,214 | a support ticket | step 3 |
+| `features.csv.gz` | 175,683 | a person-week, with every model variable and the label | step 3 |
 | `features_sample.csv`, `app_events_sample.csv` | 1,500 and 2,000 | Halden-only samples you can open on GitHub | step 3 |
-| `features_with_text.csv.gz` | about 176,000 | the modeling table plus 48 text variables | notebook 02 |
+| `features_with_text.csv.gz` | 175,683 | the modeling table plus 48 text variables | notebook 02 |
 
 ## Records (step 2)
 
