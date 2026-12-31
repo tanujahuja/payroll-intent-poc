@@ -31,7 +31,7 @@ All data is fabricated. The demo client is **Halden Health**, a fictional 500-pe
 | Just-browsing sessions that stayed quiet | 94% of 52 |
 | Off-topic searches that moved any score | 0 of 198 |
 
-Details and limits: [`MODEL_CARD.md`](MODEL_CARD.md).
+Details and limits: [`MODEL_CARD.md`](MODEL_CARD.md). How the free-play testing was run, what it found and what changed: [`TESTING_REPORT.md`](TESTING_REPORT.md).
 
 ## How it works
 
@@ -42,6 +42,7 @@ Details and limits: [`MODEL_CARD.md`](MODEL_CARD.md).
 ## What's in each folder
 
 ```
+README.md, MODEL_CARD.md, DATA_DICTIONARY.md, TESTING_REPORT.md
 app/          the portal itself (what GitHub Pages serves)
 data/         the fabricated hospital records and training tables
 scripts/      code that generates the data, the app content and the language-model files
